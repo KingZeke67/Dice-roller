@@ -32,7 +32,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       width: 100%;
       max-width: 400px;
-      transition: max-width 0.25s ease, padding 0.25s ease;
     }
     .header {
       display: flex;
@@ -75,7 +74,7 @@
       border: 1px solid rgba(99, 102, 241, 0.3);
     }
 
-    /* Top Stream Notes Banner */
+    /* Stream Notes at the Top */
     .top-stream-section {
       margin-bottom: 1.25rem;
       padding-bottom: 1.15rem;
@@ -250,7 +249,7 @@
       cursor: not-allowed;
     }
 
-    /* Visual Color-Box Recents */
+    /* Scoreboard Card (Single Net Score) */
     .section-box {
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 0.95rem;
@@ -258,12 +257,79 @@
     .section-box + .section-box {
       margin-top: 1rem;
     }
+    .score-card {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .score-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .score-action-row {
+      display: flex;
+      gap: 6px;
+    }
+    .score-action-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .action-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .win-label { color: #4ade80; }
+    .loss-label { color: #f87171; }
+
+    .score-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .score-btns button {
+      flex: 1;
+      padding: 0.45rem 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .score-btns button:active {
+      transform: scale(0.92);
+    }
+    .win-btn {
+      background: rgba(34, 197, 94, 0.2);
+    }
+    .win-btn:hover {
+      background: rgba(34, 197, 94, 0.35);
+    }
+    .loss-btn {
+      background: rgba(239, 68, 68, 0.2);
+    }
+    .loss-btn:hover {
+      background: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Visual Color-Box Recents */
     .recents-list {
       background: rgba(15, 16, 22, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 14px;
       padding: 0.7rem;
-      max-height: 185px;
+      max-height: 160px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -304,65 +370,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
 
-    /* Scoreboard Cards */
-    .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .score-card {
-      padding: 0.9rem 0.7rem;
-      border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .score-card.wins-card {
-      background: rgba(34, 197, 94, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.22);
-    }
-    .score-card.losses-card {
-      background: rgba(239, 68, 68, 0.08);
-      border: 1px solid rgba(239, 68, 68, 0.22);
-    }
-    .score-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .wins-card .score-title { color: #4ade80; }
-    .losses-card .score-title { color: #f87171; }
-    .score-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-    .score-btns {
-      display: flex;
-      gap: 5px;
-      width: 100%;
-    }
-    .score-btns button {
-      flex: 1;
-      padding: 0.45rem 0;
-      font-size: 0.8rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-    .score-btns button:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .score-btns button:active {
-      transform: scale(0.92);
-    }
-
     /* Widescreen PC & Tablet Layout */
     @media (min-width: 768px) {
       body {
@@ -395,7 +402,7 @@
         padding-top: 0;
       }
       .recents-list {
-        max-height: 215px;
+        max-height: 190px;
       }
     }
   </style>
@@ -447,25 +454,28 @@
         <div class="section-box">
           <div class="section-header">
             <span>Scoreboard</span>
-            <button type="button" class="mini-btn" onclick="resetScores()">Reset</button>
+            <button type="button" class="mini-btn" onclick="resetScore()">Reset</button>
           </div>
-          <div class="score-grid">
-            <div class="score-card wins-card">
-              <span class="score-title">Wins</span>
-              <span class="score-value" id="wins-text">0</span>
-              <div class="score-btns">
-                <button type="button" onclick="adjustScore('wins', 1)">+1</button>
-                <button type="button" onclick="adjustScore('wins', 5)">+5</button>
-                <button type="button" onclick="adjustScore('wins', 10)">+10</button>
+          <div class="score-card">
+            <div class="score-value" id="score-text">0</div>
+            <div class="score-action-row">
+              <!-- Win Group (+ Add) -->
+              <div class="score-action-group">
+                <span class="action-label win-label">Win</span>
+                <div class="score-btns">
+                  <button type="button" class="win-btn" onclick="updateScore(1)">+1</button>
+                  <button type="button" class="win-btn" onclick="updateScore(5)">+5</button>
+                  <button type="button" class="win-btn" onclick="updateScore(10)">+10</button>
+                </div>
               </div>
-            </div>
-            <div class="score-card losses-card">
-              <span class="score-title">Losses</span>
-              <span class="score-value" id="losses-text">0</span>
-              <div class="score-btns">
-                <button type="button" onclick="adjustScore('losses', 1)">+1</button>
-                <button type="button" onclick="adjustScore('losses', 5)">+5</button>
-                <button type="button" onclick="adjustScore('losses', 10)">+10</button>
+              <!-- Loss Group (- Subtract) -->
+              <div class="score-action-group">
+                <span class="action-label loss-label">Loss</span>
+                <div class="score-btns">
+                  <button type="button" class="loss-btn" onclick="updateScore(-1)">-1</button>
+                  <button type="button" class="loss-btn" onclick="updateScore(-5)">-5</button>
+                  <button type="button" class="loss-btn" onclick="updateScore(-10)">-10</button>
+                </div>
               </div>
             </div>
           </div>
@@ -497,12 +507,10 @@
 
     let selectedCount = 1;
     let rollHistory = [];
-    let wins = parseInt(localStorage.getItem('diceWins') || '0', 10);
-    let losses = parseInt(localStorage.getItem('diceLosses') || '0', 10);
+    let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
     let isRolling = false;
 
-    document.getElementById('wins-text').textContent = wins;
-    document.getElementById('losses-text').textContent = losses;
+    document.getElementById('score-text').textContent = currentScore;
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
     // PC Keyboard Shortcuts (ignored while typing inside Stream Notes)
@@ -597,25 +605,16 @@
       die.textContent = face.name;
     }
 
-    function adjustScore(type, amount) {
-      if (type === 'wins') {
-        wins += amount;
-        localStorage.setItem('diceWins', wins);
-        document.getElementById('wins-text').textContent = wins;
-      } else if (type === 'losses') {
-        losses += amount;
-        localStorage.setItem('diceLosses', losses);
-        document.getElementById('losses-text').textContent = losses;
-      }
+    function updateScore(amount) {
+      currentScore += amount;
+      localStorage.setItem('diceScore', currentScore);
+      document.getElementById('score-text').textContent = currentScore;
     }
 
-    function resetScores() {
-      wins = 0;
-      losses = 0;
-      localStorage.setItem('diceWins', 0);
-      localStorage.setItem('diceLosses', 0);
-      document.getElementById('wins-text').textContent = 0;
-      document.getElementById('losses-text').textContent = 0;
+    function resetScore() {
+      currentScore = 0;
+      localStorage.setItem('diceScore', 0);
+      document.getElementById('score-text').textContent = 0;
     }
 
     function rollColorDice() {
