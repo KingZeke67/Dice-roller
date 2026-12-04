@@ -508,6 +508,7 @@
     let selectedCount = 1;
     let rollHistory = [];
     let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
+    let externalChatBans = [];
     let isRolling = false;
 
     document.getElementById('score-text').textContent = currentScore;
@@ -535,16 +536,30 @@
       localStorage.setItem('streamNotes', '');
     }
 
-    // Silent AI Screen Watcher: Automatically scans all visible text/content on the page
-    function getScreenBlockedColors() {
-      const screenText = document.body.innerText.toLowerCase();
-      let blocked = [];
+    // Optional hook for external chat messages
+    window.processChatFeed = function(chatMessage) {
+      if (!chatMessage) return;
+      const message = chatMessage.toLowerCase();
       colorFaces.forEach(face => {
         const colorName = face.name.toLowerCase();
-        if (screenText.includes(colorName)) {
+        if (message.includes(colorName) && !externalChatBans.includes(colorName)) {
+          externalChatBans.push(colorName);
+        }
+      });
+    };
+
+    // Reads the Stream Notes textarea value reliably on every single spin
+    function getBlockedColors() {
+      const notesText = document.getElementById('stream-notes').value.toLowerCase();
+      let blocked = [...externalChatBans];
+
+      colorFaces.forEach(face => {
+        const colorName = face.name.toLowerCase();
+        if (notesText.includes(colorName) && !blocked.includes(colorName)) {
           blocked.push(colorName);
         }
       });
+
       return blocked;
     }
 
@@ -641,10 +656,11 @@
         selectDiceCount(selectedCount);
       }
 
-      // Automatically scan the screen right when rolling and filter out any matched colors
-      const screenBans = getScreenBlockedColors();
-      let availableFaces = colorFaces.filter(face => !screenBans.includes(face.name.toLowerCase()));
+      // Check blocked colors directly from the Stream Notes box on every spin
+      const blocked = getBlockedColors();
+      let availableFaces = colorFaces.filter(face => !blocked.includes(face.name.toLowerCase()));
       
+      // Fallback only if all 6 colors are written in the box at once
       if (availableFaces.length === 0) {
         availableFaces = colorFaces;
       }
