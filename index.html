@@ -272,7 +272,6 @@
     // ========== CONNECTION ==========
     function toggleRoomConnection() {
       if (currentRoomRef) {
-        // Disconnect
         currentRoomRef.off();
         currentRoomRef = null;
         connectedRoom = '';
@@ -313,42 +312,35 @@
 
         isRemoteUpdate = true;
 
-        // Notes
         if (typeof d.notes === 'string' && document.activeElement !== document.getElementById('stream-notes')) {
           document.getElementById('stream-notes').value = d.notes;
         }
 
-        // Score
         if (typeof d.score === 'number' && d.score !== currentScore) {
           currentScore = d.score;
           document.getElementById('score-text').textContent = currentScore;
           localStorage.setItem('diceScore', currentScore);
         }
 
-        // Ban system toggle
         if (typeof d.banSystemActive === 'boolean') {
           document.getElementById('ban-system-toggle').checked = d.banSystemActive;
         }
 
-        // Manual bans
         if (Array.isArray(d.manualBans)) {
           document.querySelectorAll('#manual-bans-grid input').forEach(cb => {
             cb.checked = d.manualBans.includes(cb.value);
           });
         }
 
-        // Chat bans (now synced)
         if (Array.isArray(d.chatBans)) {
           chatBans = d.chatBans;
         }
 
-        // History
         if (Array.isArray(d.history)) {
           rollHistory = d.history;
           renderHistory();
         }
 
-        // Latest roll (live update)
         if (d.latestRoll && d.latestRoll.id !== lastSyncedRollId) {
           lastSyncedRollId = d.latestRoll.id;
           selectDiceCount(d.latestRoll.faces.length, true);
@@ -377,3 +369,166 @@
         score: currentScore,
         banSystemActive: document.getElementById('ban-system-toggle').checked,
         manualBans: Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value),
+        chatBans: chatBans,
+        history: rollHistory.length ? rollHistory : null,
+        ...extra
+      };
+
+      currentRoomRef.update(payload).catch(err => {
+        console.error('Push failed:', err);
+      });
+    }
+
+    // ========== UI HELPERS ==========
+    function renderHistory() {
+      const list = document.getElementById('recents-list');
+      if (!rollHistory.length) {
+        list.innerHTML = '<div class="recents-empty">No rolls yet</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      rollHistory.forEach((rf, idx) => {
+        const row = document.createElement('div');
+        row.className = 'recent-row';
+        row.innerHTML = `
+          <span class="recent-index">#${rollHistory.length - idx}</span>
+          <div class="recent-swatches">
+            ${rf.map(f => `<div class="color-swatch" style="background:${f.gradient}" title="${f.name}"></div>`).join('')}
+          </div>`;
+        list.appendChild(row);
+      });
+    }
+
+    function selectDiceCount(count, skip = false) {
+      if (isRolling && !skip) return;
+      selectedCount = count;
+
+      document.querySelectorAll('.pill-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === count);
+      });
+
+      const container = document.getElementById('dice-container');
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const d = document.createElement('div');
+        d.className = 'dice-display';
+        d.textContent = '?';
+        container.appendChild(d);
+      }
+    }
+
+    function applyFace(die, f) {
+      Object.assign(die.style, {
+        background: f.gradient,
+        borderColor: 'rgba(255,255,255,0.35)',
+        boxShadow: `0 8px 20px ${f.glow}`,
+        color: f.text
+      });
+      die.textContent = f.name;
+    }
+
+    function updateScore(amt, isSync = false) {
+      currentScore += amt;
+      localStorage.setItem('diceScore', currentScore);
+      document.getElementById('score-text').textContent = currentScore;
+      if (!isSync) pushStateToCloud();
+    }
+
+    // ========== CHAT BAN HELPER ==========
+    window.processChatFeed = function(msg) {
+      if (!msg) return;
+      const lower = msg.toLowerCase();
+      if (lower.includes('steal') || lower.includes('trade')) {
+        faces.forEach(f => {
+          const name = f.name.toLowerCase();
+          if (lower.includes(name) && !chatBans.includes(name)) {
+            chatBans.push(name);
+            pushStateToCloud();
+          }
+        });
+      }
+    };
+
+    // ========== ROLL (robust version) ==========
+    function rollColorDice() {
+      if (isRolling) return;
+
+      isRolling = true;
+      const btn = document.getElementById('roll-btn');
+      const dice = Array.from(document.getElementById('dice-container').children);
+
+      btn.disabled = true;
+
+      // Build banned colors
+      const activeBans = document.getElementById('ban-system-toggle').checked;
+      let blocked = [];
+
+      if (activeBans) {
+        blocked = Array.from(document.querySelectorAll('#manual-bans-grid input:checked'))
+          .map(cb => cb.value);
+
+        blocked = [...blocked, ...chatBans];
+
+        const notes = document.getElementById('stream-notes').value.toLowerCase();
+        faces.forEach(f => {
+          const name = f.name.toLowerCase();
+          if (notes.includes(name) && !blocked.includes(name)) {
+            blocked.push(name);
+          }
+        });
+      }
+
+      let available = faces.filter(f => !blocked.includes(f.name.toLowerCase()));
+      if (available.length === 0) available = [...faces];
+
+      // Start animation
+      dice.forEach(d => {
+        d.classList.remove('pop');
+        d.classList.add('rolling');
+      });
+
+      const timer = setInterval(() => {
+        dice.forEach(d => {
+          const randomFace = faces[Math.floor(Math.random() * faces.length)];
+          applyFace(d, randomFace);
+        });
+      }, 65);
+
+      setTimeout(() => {
+        try {
+          clearInterval(timer);
+
+          const landed = dice.map(d => {
+            const f = available[Math.floor(Math.random() * available.length)];
+            d.classList.remove('rolling');
+            applyFace(d, f);
+            void d.offsetWidth;
+            d.classList.add('pop');
+            return f;
+          });
+
+          // Update history
+          rollHistory.unshift(landed);
+          if (rollHistory.length > 30) rollHistory.length = 30;
+          renderHistory();
+
+          const rollId = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          lastSyncedRollId = rollId;
+
+          pushStateToCloud({
+            latestRoll: { id: rollId, faces: landed }
+          });
+
+        } catch (err) {
+          console.error('Roll error:', err);
+        } finally {
+          // Always unlock the button
+          isRolling = false;
+          btn.disabled = false;
+        }
+      }, 420);
+    }
+  </script>
+</body>
+</html>
