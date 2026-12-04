@@ -74,6 +74,71 @@
       border: 1px solid rgba(99, 102, 241, 0.3);
     }
 
+    /* Device Sync / Room Sign-In Bar */
+    .sync-bar {
+      background: rgba(15, 16, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .sync-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .sync-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      padding: 0.45rem 0.7rem;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .sync-input:focus {
+      border-color: #818cf8;
+    }
+    .sync-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-btn.connected {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+    .sync-status {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6b7280;
+    }
+    .dot.live {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
     /* Stream Notes at the Top */
     .top-stream-section {
       margin-bottom: 1.25rem;
@@ -418,13 +483,25 @@
       </div>
     </div>
 
+    <!-- Room Sign-In for Multi-Device Live Sync -->
+    <div class="sync-bar">
+      <div class="sync-row">
+        <input type="text" id="room-input" class="sync-input" placeholder="Enter Room Code to link phones (e.g. stream1)">
+        <button type="button" id="connect-btn" class="sync-btn" onclick="toggleRoomConnection()">Connect</button>
+      </div>
+      <div class="sync-status">
+        <span class="dot" id="sync-dot"></span>
+        <span id="sync-status-text">Offline mode (local device only)</span>
+      </div>
+    </div>
+
     <!-- Stream Notes at the Top -->
     <div class="top-stream-section">
       <div class="section-header">
         <span>Stream Notes</span>
         <button type="button" class="mini-btn" onclick="clearStreamBox()">Clear</button>
       </div>
-      <textarea id="stream-notes" class="stream-box" placeholder="Type rules, bets, or stream info here..." oninput="saveStreamNotes()"></textarea>
+      <textarea id="stream-notes" class="stream-box" placeholder="Type rules, bets, or stream info here..." oninput="handleNotesInput()"></textarea>
     </div>
     
     <div class="main-layout">
@@ -459,7 +536,6 @@
           <div class="score-card">
             <div class="score-value" id="score-text">0</div>
             <div class="score-action-row">
-              <!-- Win Group (+ Add) -->
               <div class="score-action-group">
                 <span class="action-label win-label">Win</span>
                 <div class="score-btns">
@@ -468,7 +544,6 @@
                   <button type="button" class="win-btn" onclick="updateScore(10)">+10</button>
                 </div>
               </div>
-              <!-- Loss Group (- Subtract) -->
               <div class="score-action-group">
                 <span class="action-label loss-label">Loss</span>
                 <div class="score-btns">
@@ -495,7 +570,23 @@
     </div>
   </div>
 
+  <!-- Firebase SDK for Instant Multi-Phone Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
+    const FIREBASE_DB_URL = "https://color-dice-ae84c-default-rtdb.firebaseio.com/";
+
+    let db = null;
+    let currentRoomRef = null;
+    let connectedRoom = localStorage.getItem('syncedRoomCode') || '';
+    let isRemoteUpdate = false;
+
+    if (FIREBASE_DB_URL) {
+      firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+      db = firebase.database();
+    }
+
     const colorFaces = [
       { name: 'Red', gradient: 'linear-gradient(145deg, #f87171, #dc2626)', glow: 'rgba(239, 68, 68, 0.5)', text: '#ffffff' },
       { name: 'Blue', gradient: 'linear-gradient(145deg, #60a5fa, #2563eb)', glow: 'rgba(59, 130, 246, 0.5)', text: '#ffffff' },
@@ -510,13 +601,105 @@
     let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
     let externalChatBans = [];
     let isRolling = false;
+    let lastSyncedRollId = null;
 
     document.getElementById('score-text').textContent = currentScore;
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
-    // PC Keyboard Shortcuts
+    if (connectedRoom) {
+      document.getElementById('room-input').value = connectedRoom;
+      connectToRoom(connectedRoom);
+    }
+
+    function toggleRoomConnection() {
+      if (currentRoomRef) {
+        currentRoomRef.off();
+        currentRoomRef = null;
+        connectedRoom = '';
+        localStorage.removeItem('syncedRoomCode');
+        document.getElementById('room-input').disabled = false;
+        const btn = document.getElementById('connect-btn');
+        btn.textContent = 'Connect';
+        btn.classList.remove('connected');
+        document.getElementById('sync-dot').classList.remove('live');
+        document.getElementById('sync-status-text').textContent = 'Disconnected (local mode)';
+        return;
+      }
+
+      const code = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!code) return;
+      connectToRoom(code);
+    }
+
+    function connectToRoom(code) {
+      if (!db) return;
+
+      connectedRoom = code;
+      localStorage.setItem('syncedRoomCode', code);
+      document.getElementById('room-input').disabled = true;
+
+      const btn = document.getElementById('connect-btn');
+      btn.textContent = 'Disconnect';
+      btn.classList.add('connected');
+      document.getElementById('sync-dot').classList.add('live');
+      document.getElementById('sync-status-text').textContent = 'Synced live to room: ' + code;
+
+      currentRoomRef = db.ref('rooms/' + code);
+
+      currentRoomRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+
+        isRemoteUpdate = true;
+
+        if (typeof data.notes === 'string' && document.activeElement !== document.getElementById('stream-notes')) {
+          document.getElementById('stream-notes').value = data.notes;
+          localStorage.setItem('streamNotes', data.notes);
+        }
+
+        if (typeof data.score === 'number') {
+          currentScore = data.score;
+          localStorage.setItem('diceScore', currentScore);
+          document.getElementById('score-text').textContent = currentScore;
+        }
+
+        if (Array.isArray(data.history)) {
+          rollHistory = data.history;
+          renderHistory();
+        } else if (data.history === null) {
+          rollHistory = [];
+          renderHistory();
+        }
+
+        if (data.latestRoll && data.latestRoll.id !== lastSyncedRollId) {
+          lastSyncedRollId = data.latestRoll.id;
+          selectedCount = data.latestRoll.faces.length;
+          selectDiceCount(selectedCount, true);
+          const diceElements = Array.from(document.getElementById('dice-container').children);
+          data.latestRoll.faces.forEach((face, idx) => {
+            if (diceElements[idx]) {
+              applyColorToDie(diceElements[idx], face);
+            }
+          });
+        }
+
+        isRemoteUpdate = false;
+      });
+    }
+
+    function pushStateToCloud(extraData = {}) {
+      if (!currentRoomRef || isRemoteUpdate) return;
+      currentRoomRef.update({
+        notes: document.getElementById('stream-notes').value,
+        score: currentScore,
+        history: rollHistory.length > 0 ? rollHistory : null,
+        ...extraData
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
-      if (document.activeElement === document.getElementById('stream-notes')) return;
+      const active = document.activeElement;
+      if (active === document.getElementById('stream-notes') || active === document.getElementById('room-input')) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -526,29 +709,31 @@
       }
     });
 
-    function saveStreamNotes() {
+    function handleNotesInput() {
       const text = document.getElementById('stream-notes').value;
       localStorage.setItem('streamNotes', text);
+      pushStateToCloud();
     }
 
     function clearStreamBox() {
       document.getElementById('stream-notes').value = '';
       localStorage.setItem('streamNotes', '');
+      pushStateToCloud();
     }
 
-    // Optional hook for external chat messages
     window.processChatFeed = function(chatMessage) {
       if (!chatMessage) return;
       const message = chatMessage.toLowerCase();
-      colorFaces.forEach(face => {
-        const colorName = face.name.toLowerCase();
-        if (message.includes(colorName) && !externalChatBans.includes(colorName)) {
-          externalChatBans.push(colorName);
-        }
-      });
+      if (message.includes('steal') || message.includes('trade')) {
+        colorFaces.forEach(face => {
+          const colorName = face.name.toLowerCase();
+          if (message.includes(colorName) && !externalChatBans.includes(colorName)) {
+            externalChatBans.push(colorName);
+          }
+        });
+      }
     };
 
-    // Reads the Stream Notes textarea value reliably on every single spin
     function getBlockedColors() {
       const notesText = document.getElementById('stream-notes').value.toLowerCase();
       let blocked = [...externalChatBans];
@@ -566,6 +751,7 @@
     function clearHistory() {
       rollHistory = [];
       renderHistory();
+      pushStateToCloud();
     }
 
     function renderHistory() {
@@ -605,8 +791,8 @@
       });
     }
 
-    function selectDiceCount(count) {
-      if (isRolling) return;
+    function selectDiceCount(count, skipLock = false) {
+      if (isRolling && !skipLock) return;
       selectedCount = count;
 
       const pills = document.querySelectorAll('.pill-btn');
@@ -637,12 +823,14 @@
       currentScore += amount;
       localStorage.setItem('diceScore', currentScore);
       document.getElementById('score-text').textContent = currentScore;
+      pushStateToCloud();
     }
 
     function resetScore() {
       currentScore = 0;
       localStorage.setItem('diceScore', 0);
       document.getElementById('score-text').textContent = 0;
+      pushStateToCloud();
     }
 
     function rollColorDice() {
@@ -656,11 +844,9 @@
         selectDiceCount(selectedCount);
       }
 
-      // Check blocked colors directly from the Stream Notes box on every spin
       const blocked = getBlockedColors();
       let availableFaces = colorFaces.filter(face => !blocked.includes(face.name.toLowerCase()));
       
-      // Fallback only if all 6 colors are written in the box at once
       if (availableFaces.length === 0) {
         availableFaces = colorFaces;
       }
@@ -701,6 +887,15 @@
 
         rollHistory.unshift(landedFaces);
         renderHistory();
+
+        const rollId = Date.now() + '_' + Math.random();
+        lastSyncedRollId = rollId;
+        pushStateToCloud({
+          latestRoll: {
+            id: rollId,
+            faces: landedFaces
+          }
+        });
       }, 420);
     }
   </script>
