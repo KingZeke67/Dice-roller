@@ -130,54 +130,9 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
-    /* AI Chat Simulation Section */
-    .chat-section {
-      margin-bottom: 1.25rem;
-      padding-bottom: 1.15rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .chat-input-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 0.6rem;
-    }
-    .chat-input {
-      flex: 1;
-      background: rgba(15, 16, 22, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 0.55rem 0.75rem;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .chat-input:focus {
-      border-color: #818cf8;
-    }
-    .chat-send-btn {
-      background: #6366f1;
-      color: #ffffff;
-      border: none;
-      padding: 0 0.85rem;
-      font-weight: 700;
-      font-size: 0.85rem;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .ai-status {
-      font-size: 0.75rem;
-      color: #a5b4fc;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      padding: 0.4rem 0.65rem;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ai-status strong {
-      color: #ffffff;
+    /* Completely hidden AI chat watcher input for background integration */
+    .hidden-chat-input {
+      display: none;
     }
 
     .main-layout {
@@ -477,20 +432,8 @@
       <textarea id="stream-notes" class="stream-box" placeholder="Type rules, bets, or stream info here..." oninput="saveStreamNotes()"></textarea>
     </div>
 
-    <!-- AI Chat Filter Simulation -->
-    <div class="chat-section">
-      <div class="section-header">
-        <span>AI Chat Filter (Test Chat)</span>
-        <button type="button" class="mini-btn" onclick="clearBans()">Reset Bans</button>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" id="chat-input" class="chat-input" placeholder="Type chat (e.g. 'Red is banned!')" onkeydown="handleChatKey(event)">
-        <button type="button" class="chat-send-btn" onclick="simulateChat()">Send</button>
-      </div>
-      <div class="ai-status" id="ai-status">
-        🤖 <strong>AI Watcher:</strong> No colors banned by chat yet.
-      </div>
-    </div>
+    <!-- Hidden AI chat watcher input for background integration -->
+    <input type="text" id="chat-input" class="hidden-chat-input">
     
     <div class="main-layout">
       <!-- Left Column on PC / Top on Mobile -->
@@ -573,7 +516,7 @@
     let selectedCount = 1;
     let rollHistory = [];
     let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
-    let bannedColors = []; // Stores lowercase color names banned by chat
+    let bannedColors = []; // Stores lowercase color names silently blocked by chat
     let isRolling = false;
 
     document.getElementById('score-text').textContent = currentScore;
@@ -581,8 +524,7 @@
 
     // PC Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      const activeEl = document.activeElement;
-      if (activeEl === document.getElementById('stream-notes') || activeEl === document.getElementById('chat-input')) return;
+      if (document.activeElement === document.getElementById('stream-notes')) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -602,18 +544,10 @@
       localStorage.setItem('streamNotes', '');
     }
 
-    function handleChatKey(e) {
-      if (e.key === 'Enter') {
-        simulateChat();
-      }
-    }
-
-    function simulateChat() {
-      const inputEl = document.getElementById('chat-input');
-      const message = inputEl.value.trim().toLowerCase();
-      if (!message) return;
-
-      // AI Scanner checks for any color mention
+    // Function to let external chat scripts feed text into the silent AI blocker
+    window.processChatFeed = function(chatMessage) {
+      if (!chatMessage) return;
+      const message = chatMessage.toLowerCase();
       colorFaces.forEach(face => {
         const colorName = face.name.toLowerCase();
         if (message.includes(colorName)) {
@@ -622,25 +556,7 @@
           }
         }
       });
-
-      updateAIStatus();
-      inputEl.value = '';
-    }
-
-    function clearBans() {
-      bannedColors = [];
-      updateAIStatus();
-    }
-
-    function updateAIStatus() {
-      const statusEl = document.getElementById('ai-status');
-      if (bannedColors.length === 0) {
-        statusEl.innerHTML = '🤖 <strong>AI Watcher:</strong> No colors banned by chat yet.';
-      } else {
-        const capitalized = bannedColors.map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(', ');
-        statusEl.innerHTML = `🤖 <strong>AI Watcher:</strong> Chat banned <span style="color:#f87171;">${capitalized}</span>!`;
-      }
-    }
+    };
 
     function clearHistory() {
       rollHistory = [];
@@ -735,10 +651,9 @@
         selectDiceCount(selectedCount);
       }
 
-      // Filter out any colors chat has banned
+      // Silently filter out colors banned by chat
       let availableFaces = colorFaces.filter(face => !bannedColors.includes(face.name.toLowerCase()));
       
-      // Fallback safeguard if chat bans all 6 colors
       if (availableFaces.length === 0) {
         availableFaces = colorFaces;
       }
