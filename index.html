@@ -227,167 +227,153 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
+    // ========== CONFIG ==========
     const FIREBASE_DB_URL = "https://color-dice-ae84c-default-rtdb.firebaseio.com/";
-    let db = FIREBASE_DB_URL ? firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }).database() : null;
-    let currentRoomRef = null, connectedRoom = localStorage.getItem('syncedRoomCode') || '', isRemoteUpdate = false, isRolling = false, lastSyncedRollId = null;
-    let rollHistory = [], currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10), chatBans = [];
+
+    // ========== STATE ==========
+    let db = null;
+    let currentRoomRef = null;
+    let connectedRoom = localStorage.getItem('syncedRoomCode') || '';
+    let isRemoteUpdate = false;
+    let isRolling = false;
+    let lastSyncedRollId = null;
+    let rollHistory = [];
+    let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
+    let chatBans = [];
     let selectedCount = 1;
 
     const faces = [
-      { name: 'Red', gradient: 'linear-gradient(145deg, #f87171, #dc2626)', glow: 'rgba(239, 68, 68, 0.5)', text: '#fff' },
-      { name: 'Blue', gradient: 'linear-gradient(145deg, #60a5fa, #2563eb)', glow: 'rgba(59, 130, 246, 0.5)', text: '#fff' },
-      { name: 'Green', gradient: 'linear-gradient(145deg, #4ade80, #16a34a)', glow: 'rgba(34, 197, 94, 0.5)', text: '#fff' },
-      { name: 'Yellow', gradient: 'linear-gradient(145deg, #fde047, #ca8a04)', glow: 'rgba(234, 179, 8, 0.5)', text: '#111827' },
+      { name: 'Red',    gradient: 'linear-gradient(145deg, #f87171, #dc2626)', glow: 'rgba(239, 68, 68, 0.5)',  text: '#fff' },
+      { name: 'Blue',   gradient: 'linear-gradient(145deg, #60a5fa, #2563eb)', glow: 'rgba(59, 130, 246, 0.5)', text: '#fff' },
+      { name: 'Green',  gradient: 'linear-gradient(145deg, #4ade80, #16a34a)', glow: 'rgba(34, 197, 94, 0.5)',  text: '#fff' },
+      { name: 'Yellow', gradient: 'linear-gradient(145deg, #fde047, #ca8a04)', glow: 'rgba(234, 179, 8, 0.5)',  text: '#111827' },
       { name: 'Orange', gradient: 'linear-gradient(145deg, #fb923c, #ea580c)', glow: 'rgba(249, 115, 22, 0.5)', text: '#fff' },
       { name: 'Purple', gradient: 'linear-gradient(145deg, #c084fc, #7e22ce)', glow: 'rgba(168, 85, 247, 0.5)', text: '#fff' }
     ];
 
+    // ========== INIT ==========
+    try {
+      if (FIREBASE_DB_URL) {
+        db = firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }).database();
+      }
+    } catch (e) {
+      console.warn('Firebase init failed:', e);
+      db = null;
+    }
+
     document.getElementById('score-text').textContent = currentScore;
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
-    if (connectedRoom) { document.getElementById('room-input').value = connectedRoom; connectToRoom(connectedRoom); }
 
+    if (connectedRoom) {
+      document.getElementById('room-input').value = connectedRoom;
+      connectToRoom(connectedRoom);
+    }
+
+    // ========== CONNECTION ==========
     function toggleRoomConnection() {
       if (currentRoomRef) {
-        currentRoomRef.off(); currentRoomRef = null; connectedRoom = '';
+        // Disconnect
+        currentRoomRef.off();
+        currentRoomRef = null;
+        connectedRoom = '';
         localStorage.removeItem('syncedRoomCode');
         document.getElementById('room-input').disabled = false;
-        Object.assign(document.getElementById('connect-btn'), { textContent: 'Connect' }).classList.remove('connected');
+        document.getElementById('connect-btn').textContent = 'Connect';
+        document.getElementById('connect-btn').classList.remove('connected');
         document.getElementById('sync-dot').classList.remove('live');
         document.getElementById('sync-status-text').textContent = 'Offline mode';
         document.getElementById('ban-control-section').classList.remove('phone-remote-active');
         return;
       }
+
       const code = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
       if (code) connectToRoom(code);
     }
 
     function connectToRoom(code) {
-      if (!db) return;
-      connectedRoom = code; localStorage.setItem('syncedRoomCode', code);
+      if (!db) {
+        document.getElementById('sync-status-text').textContent = 'Firebase unavailable';
+        return;
+      }
+
+      connectedRoom = code;
+      localStorage.setItem('syncedRoomCode', code);
       document.getElementById('room-input').disabled = true;
-      Object.assign(document.getElementById('connect-btn'), { textContent: 'Disconnect' }).classList.add('connected');
+      document.getElementById('connect-btn').textContent = 'Disconnect';
+      document.getElementById('connect-btn').classList.add('connected');
       document.getElementById('sync-dot').classList.add('live');
       document.getElementById('sync-status-text').textContent = 'Synced: ' + code;
       document.getElementById('ban-control-section').classList.add('phone-remote-active');
 
       currentRoomRef = db.ref('rooms/' + code);
+
       currentRoomRef.on('value', snap => {
         const d = snap.val();
         if (!d) return;
+
         isRemoteUpdate = true;
+
+        // Notes
         if (typeof d.notes === 'string' && document.activeElement !== document.getElementById('stream-notes')) {
           document.getElementById('stream-notes').value = d.notes;
         }
-        if (typeof d.score === 'number') updateScore(d.score - currentScore, true);
-        if (typeof d.banSystemActive === 'boolean') document.getElementById('ban-system-toggle').checked = d.banSystemActive;
-        if (Array.isArray(d.manualBans)) {
-          document.querySelectorAll('#manual-bans-grid input').forEach(cb => cb.checked = d.manualBans.includes(cb.value));
+
+        // Score
+        if (typeof d.score === 'number' && d.score !== currentScore) {
+          currentScore = d.score;
+          document.getElementById('score-text').textContent = currentScore;
+          localStorage.setItem('diceScore', currentScore);
         }
-        if (Array.isArray(d.history)) { rollHistory = d.history; renderHistory(); }
+
+        // Ban system toggle
+        if (typeof d.banSystemActive === 'boolean') {
+          document.getElementById('ban-system-toggle').checked = d.banSystemActive;
+        }
+
+        // Manual bans
+        if (Array.isArray(d.manualBans)) {
+          document.querySelectorAll('#manual-bans-grid input').forEach(cb => {
+            cb.checked = d.manualBans.includes(cb.value);
+          });
+        }
+
+        // Chat bans (now synced)
+        if (Array.isArray(d.chatBans)) {
+          chatBans = d.chatBans;
+        }
+
+        // History
+        if (Array.isArray(d.history)) {
+          rollHistory = d.history;
+          renderHistory();
+        }
+
+        // Latest roll (live update)
         if (d.latestRoll && d.latestRoll.id !== lastSyncedRollId) {
           lastSyncedRollId = d.latestRoll.id;
           selectDiceCount(d.latestRoll.faces.length, true);
-          Array.from(document.getElementById('dice-container').children).forEach((die, i) => {
-            if (d.latestRoll.faces[i]) applyFace(die, d.latestRoll.faces[i]);
+          const diceEls = Array.from(document.getElementById('dice-container').children);
+          d.latestRoll.faces.forEach((face, i) => {
+            if (diceEls[i]) applyFace(diceEls[i], face);
           });
         }
+
         isRemoteUpdate = false;
+      }, err => {
+        console.error('Firebase listen error:', err);
+        document.getElementById('sync-status-text').textContent = 'Connection error';
+        document.getElementById('sync-dot').classList.remove('live');
       });
     }
 
+    // ========== PUSH STATE ==========
     function pushStateToCloud(extra = {}) {
       localStorage.setItem('streamNotes', document.getElementById('stream-notes').value);
+
       if (!currentRoomRef || isRemoteUpdate) return;
-      currentRoomRef.update({
+
+      const payload = {
         notes: document.getElementById('stream-notes').value,
         score: currentScore,
         banSystemActive: document.getElementById('ban-system-toggle').checked,
         manualBans: Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value),
-        history: rollHistory.length ? rollHistory : null,
-        ...extra
-      });
-    }
-
-    function renderHistory() {
-      const list = document.getElementById('recents-list');
-      list.innerHTML = rollHistory.length ? '' : '<div class="recents-empty">No rolls yet</div>';
-      rollHistory.forEach((rf, idx) => {
-        const row = document.createElement('div');
-        row.className = 'recent-row';
-        row.innerHTML = `<span class="recent-index">#${rollHistory.length - idx}</span><div class="recent-swatches">${rf.map(f=>`<div class="color-swatch" style="background:${f.gradient}" title="${f.name}"></div>`).join('')}</div>`;
-        list.appendChild(row);
-      });
-    }
-
-    function selectDiceCount(count, skip = false) {
-      if (isRolling && !skip) return;
-      selectedCount = count;
-      document.querySelectorAll('.pill-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === count));
-      const container = document.getElementById('dice-container');
-      container.innerHTML = '';
-      for (let i = 0; i < count; i++) {
-        const d = document.createElement('div');
-        d.className = 'dice-display';
-        d.textContent = '?';
-        container.appendChild(d);
-      }
-    }
-
-    function applyFace(die, f) {
-      Object.assign(die.style, { background: f.gradient, borderColor: 'rgba(255,255,255,0.35)', boxShadow: `0 8px 20px ${f.glow}`, color: f.text });
-      die.textContent = f.name;
-    }
-
-    function updateScore(amt, isSync = false) {
-      currentScore += amt;
-      localStorage.setItem('diceScore', currentScore);
-      document.getElementById('score-text').textContent = currentScore;
-      if (!isSync) pushStateToCloud();
-    }
-
-    window.processChatFeed = msg => {
-      if (msg && (msg.toLowerCase().includes('steal') || msg.toLowerCase().includes('trade'))) {
-        faces.forEach(f => { if (msg.toLowerCase().includes(f.name.toLowerCase()) && !chatBans.includes(f.name.toLowerCase())) chatBans.push(f.name.toLowerCase()); });
-      }
-    };
-
-    function rollColorDice() {
-      if (isRolling) return;
-      isRolling = true;
-      const dice = Array.from(document.getElementById('dice-container').children);
-      const btn = document.getElementById('roll-btn');
-      btn.disabled = true;
-
-      const activeBans = document.getElementById('ban-system-toggle').checked;
-      let blocked = activeBans ? [...chatBans, ...Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb=>cb.value)] : [];
-      if (activeBans) {
-        const notes = document.getElementById('stream-notes').value.toLowerCase();
-        faces.forEach(f => { if (notes.includes(f.name.toLowerCase()) && !blocked.includes(f.name.toLowerCase())) blocked.push(f.name.toLowerCase()); });
-      }
-      let available = faces.filter(f => !blocked.includes(f.name.toLowerCase()));
-      if (!available.length) available = faces;
-
-      dice.forEach(d => { d.classList.remove('pop'); d.classList.add('rolling'); });
-      const timer = setInterval(() => dice.forEach(d => applyFace(d, faces[Math.floor(Math.random()*faces.length)])), 65);
-
-      setTimeout(() => {
-        clearInterval(timer);
-        const landed = dice.map(d => {
-          const f = available[Math.floor(Math.random()*available.length)];
-          d.classList.remove('rolling');
-          applyFace(d, f);
-          void d.offsetWidth;
-          d.classList.add('pop');
-          return f;
-        });
-        btn.disabled = false; isRolling = false;
-        rollHistory.unshift(landed);
-        renderHistory();
-        const rollId = Date.now() + '_' + Math.random();
-        lastSyncedRollId = rollId;
-        pushStateToCloud({ latestRoll: { id: rollId, faces: landed } });
-      }, 420);
-    }
-  </script>
-</body>
-</html>
