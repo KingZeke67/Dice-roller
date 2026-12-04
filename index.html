@@ -229,6 +229,7 @@
     let db = FIREBASE_DB_URL ? firebase.initializeApp({ databaseURL: FIREBASE_DB_URL }).database() : null;
     let currentRoomRef = null, connectedRoom = localStorage.getItem('syncedRoomCode') || '', isRemoteUpdate = false, isRolling = false, lastSyncedRollId = null;
     let rollHistory = [], currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10), chatBans = [];
+    let selectedCount = 1;
 
     const faces = [
       { name: 'Red', gradient: 'linear-gradient(145deg, #f87171, #dc2626)', glow: 'rgba(239, 68, 68, 0.5)', text: '#fff' },
@@ -318,6 +319,7 @@
 
     function selectDiceCount(count, skip = false) {
       if (isRolling && !skip) return;
+      selectedCount = count;
       document.querySelectorAll('.pill-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === count));
       const container = document.getElementById('dice-container');
       container.innerHTML = '';
@@ -350,7 +352,6 @@
     function rollColorDice() {
       if (isRolling) return;
       isRolling = true;
-      const count = document.querySelectorAll('.pill-btn.active')[0] ? Array.from(document.querySelectorAll('.pill-btn')).findIndex(b=>b.classList.contains('active')) + 1 : 1;
       const dice = Array.from(document.getElementById('dice-container').children);
       const btn = document.getElementById('roll-btn');
       btn.disabled = true;
