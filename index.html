@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Color Dice Roller</title>
   <style>
     * {
@@ -11,8 +11,9 @@
       touch-action: manipulation;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #121212;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #26293d 0%, #0f1016 75%);
+      background-color: #0f1016;
       color: #ffffff;
       display: flex;
       justify-content: center;
@@ -22,45 +23,101 @@
       padding: 1rem;
     }
     .container {
-      background-color: #1e1e1e;
-      padding: 1.75rem;
-      border-radius: 20px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-      text-align: center;
+      background: rgba(28, 30, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
+      transition: max-width 0.25s ease, padding 0.25s ease;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
     }
     h1 {
-      margin: 0 0 0.5rem 0;
+      margin: 0;
       font-size: 1.4rem;
-      font-weight: 700;
-      color: #f3f4f6;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       letter-spacing: -0.02em;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pc-hint {
+      display: none;
+      font-size: 0.72rem;
+      color: #9ca3af;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+    .main-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .left-panel, .right-panel {
+      display: flex;
+      flex-direction: column;
+    }
+    .dice-arena {
+      background: rgba(15, 16, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 22px;
+      padding: 1.25rem 0.75rem;
+      margin-bottom: 1.15rem;
+      min-height: 130px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.45);
     }
     .dice-container {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       justify-content: center;
-      margin: 1.25rem 0;
-      min-height: 92px;
       align-items: center;
     }
     .dice-display {
-      width: 82px;
-      height: 82px;
-      background-color: #2c2c2c;
-      border: 3px solid #444;
-      border-radius: 18px;
+      width: 84px;
+      height: 84px;
+      background: linear-gradient(145deg, #2a2d3d, #1f222e);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
       display: flex;
       justify-content: center;
       align-items: center;
       font-size: 1.05rem;
       font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
-      will-change: transform, background-color;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, border-color 0.15s ease;
+      color: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      will-change: transform, background;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      user-select: none;
     }
     .dice-display.pop {
       transform: scale(1.06);
@@ -69,150 +126,306 @@
       animation: tumble 0.22s infinite linear;
     }
     @keyframes tumble {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.95); }
-      25% { transform: translate3d(2px, -3px, 0) rotate(8deg) scale(0.98); }
-      50% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.95); }
-      75% { transform: translate3d(-2px, -3px, 0) rotate(-8deg) scale(0.98); }
-      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.95); }
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.94); }
+      25% { transform: translate3d(2px, -4px, 0) rotate(9deg) scale(0.98); }
+      50% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.94); }
+      75% { transform: translate3d(-2px, -4px, 0) rotate(-9deg) scale(0.98); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.94); }
     }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    .selector-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+      text-align: left;
     }
-    select, button {
-      padding: 0.85rem;
-      font-size: 1rem;
+    .dice-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+    .pill-btn {
+      padding: 0.65rem 0;
       border-radius: 12px;
-      border: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #d1d5db;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
-      width: 100%;
-      font-family: inherit;
+      transition: all 0.15s ease;
     }
-    select {
-      background-color: #2a2a2a;
-      color: white;
-      border: 1px solid #3f3f46;
-      font-weight: 600;
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-color: #818cf8;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      transform: translateY(-1px);
     }
     #roll-btn {
-      background-color: #6366f1;
-      color: #ffffff;
-      font-weight: 700;
+      width: 100%;
+      padding: 1rem;
       font-size: 1.1rem;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    #roll-btn:hover {
+      filter: brightness(1.08);
     }
     #roll-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
     #roll-btn:disabled {
       opacity: 0.65;
+      cursor: not-allowed;
     }
     .history {
-      margin-top: 1rem;
-      font-size: 0.85rem;
+      margin-top: 0.9rem;
+      font-size: 0.82rem;
       color: #9ca3af;
       min-height: 1.2rem;
-      line-height: 1.4;
+      line-height: 1.45;
       white-space: pre-line;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
     }
-    .scoreboard {
-      margin-top: 1.25rem;
-      border-top: 1px solid #333;
-      padding-top: 1rem;
+    .section-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 0.95rem;
     }
-    .score-header {
+    .section-box + .section-box {
+      margin-top: 1rem;
+    }
+    .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
-      font-size: 0.8rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 700;
       color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mini-btn {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #f87171;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .mini-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .score-card {
+      padding: 0.9rem 0.7rem;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .score-card.wins-card {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.22);
+    }
+    .score-card.losses-card {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+    }
+    .score-title {
+      font-size: 0.75rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .reset-btn {
-      background: none;
-      border: none;
-      color: #ef4444;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.2rem 0.4rem;
-      width: auto;
-    }
-    .score-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .wins-card .score-title { color: #4ade80; }
+    .losses-card .score-title { color: #f87171; }
+    .score-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
     }
     .score-btns {
       display: flex;
-      gap: 6px;
+      gap: 5px;
+      width: 100%;
     }
     .score-btns button {
-      padding: 0.5rem 0.75rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-      background-color: #2a2a2a;
-      color: white;
-      border: 1px solid #3f3f46;
+      flex: 1;
+      padding: 0.45rem 0;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 8px;
-      width: auto;
-      transition: transform 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .score-btns button:hover {
+      background: rgba(255, 255, 255, 0.14);
     }
     .score-btns button:active {
       transform: scale(0.92);
-      background-color: #3f3f46;
+    }
+    .stream-box {
+      width: 100%;
+      min-height: 85px;
+      background: rgba(15, 16, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 0.8rem;
+      color: #f3f4f6;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stream-box::placeholder {
+      color: #6b7280;
+      font-weight: 500;
+    }
+    .stream-box:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Widescreen PC & Tablet Layout */
+    @media (min-width: 768px) {
+      body {
+        padding: 2rem;
+      }
+      .container {
+        max-width: 840px;
+        padding: 2rem;
+      }
+      .pc-hint {
+        display: inline-block;
+      }
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 1.75rem;
+        align-items: start;
+      }
+      .dice-arena {
+        min-height: 215px;
+        padding: 1.5rem;
+      }
+      .dice-display {
+        width: 96px;
+        height: 96px;
+        font-size: 1.15rem;
+      }
+      .right-panel .section-box:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+      .stream-box {
+        min-height: 165px;
+      }
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <h1>Color Dice Roller</h1>
+    <div class="header">
+      <h1>Color Dice</h1>
+      <div class="header-right">
+        <span class="pc-hint">Space to Roll • Keys 1–6</span>
+        <span class="badge">6 Colors</span>
+      </div>
+    </div>
     
-    <div id="dice-container" class="dice-container">
-      <div class="dice-display">?</div>
-    </div>
-
-    <div class="controls">
-      <select id="dice-count" onchange="updateDieSlots()">
-        <option value="1" selected>1 Color Die</option>
-        <option value="2">2 Color Dice</option>
-        <option value="3">3 Color Dice</option>
-        <option value="4">4 Color Dice</option>
-        <option value="5">5 Color Dice</option>
-        <option value="6">6 Color Dice</option>
-      </select>
-
-      <button type="button" id="roll-btn" onclick="rollColorDice()">Roll Color Dice</button>
-    </div>
-
-    <div class="history" id="history">Recent rolls: None</div>
-
-    <div class="scoreboard">
-      <div class="score-header">
-        <span>Scoreboard</span>
-        <button type="button" class="reset-btn" onclick="resetScores()">Reset</button>
-      </div>
-      <div class="score-row">
-        <span id="wins-text">Wins: 0</span>
-        <div class="score-btns">
-          <button type="button" onclick="adjustScore('wins', 1)">+1</button>
-          <button type="button" onclick="adjustScore('wins', 5)">+5</button>
-          <button type="button" onclick="adjustScore('wins', 10)">+10</button>
+    <div class="main-layout">
+      <!-- Left Column on PC / Top on Mobile -->
+      <div class="left-panel">
+        <div class="dice-arena">
+          <div id="dice-container" class="dice-container">
+            <div class="dice-display">?</div>
+          </div>
         </div>
+
+        <div class="selector-label">Number of Dice</div>
+        <div class="dice-pills" id="dice-pills">
+          <button type="button" class="pill-btn active" onclick="selectDiceCount(1)">1</button>
+          <button type="button" class="pill-btn" onclick="selectDiceCount(2)">2</button>
+          <button type="button" class="pill-btn" onclick="selectDiceCount(3)">3</button>
+          <button type="button" class="pill-btn" onclick="selectDiceCount(4)">4</button>
+          <button type="button" class="pill-btn" onclick="selectDiceCount(5)">5</button>
+          <button type="button" class="pill-btn" onclick="selectDiceCount(6)">6</button>
+        </div>
+
+        <button type="button" id="roll-btn" onclick="rollColorDice()">Roll Color Dice</button>
+
+        <div class="history" id="history">Recent rolls: None</div>
       </div>
-      <div class="score-row">
-        <span id="losses-text">Losses: 0</span>
-        <div class="score-btns">
-          <button type="button" onclick="adjustScore('losses', 1)">+1</button>
-          <button type="button" onclick="adjustScore('losses', 5)">+5</button>
-          <button type="button" onclick="adjustScore('losses', 10)">+10</button>
+
+      <!-- Right Column on PC / Bottom on Mobile -->
+      <div class="right-panel">
+        <div class="section-box">
+          <div class="section-header">
+            <span>Scoreboard</span>
+            <button type="button" class="mini-btn" onclick="resetScores()">Reset</button>
+          </div>
+          <div class="score-grid">
+            <div class="score-card wins-card">
+              <span class="score-title">Wins</span>
+              <span class="score-value" id="wins-text">0</span>
+              <div class="score-btns">
+                <button type="button" onclick="adjustScore('wins', 1)">+1</button>
+                <button type="button" onclick="adjustScore('wins', 5)">+5</button>
+                <button type="button" onclick="adjustScore('wins', 10)">+10</button>
+              </div>
+            </div>
+            <div class="score-card losses-card">
+              <span class="score-title">Losses</span>
+              <span class="score-value" id="losses-text">0</span>
+              <div class="score-btns">
+                <button type="button" onclick="adjustScore('losses', 1)">+1</button>
+                <button type="button" onclick="adjustScore('losses', 5)">+5</button>
+                <button type="button" onclick="adjustScore('losses', 10)">+10</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-header">
+            <span>Stream Notes</span>
+            <button type="button" class="mini-btn" onclick="clearStreamBox()">Clear</button>
+          </div>
+          <textarea id="stream-notes" class="stream-box" placeholder="Type rules, bets, or stream info here..." oninput="saveStreamNotes()"></textarea>
         </div>
       </div>
     </div>
@@ -220,26 +433,55 @@
 
   <script>
     const colorFaces = [
-      { name: 'Red', hex: '#ef4444', text: '#ffffff' },
-      { name: 'Blue', hex: '#3b82f6', text: '#ffffff' },
-      { name: 'Green', hex: '#22c55e', text: '#ffffff' },
-      { name: 'Yellow', hex: '#eab308', text: '#121212' },
-      { name: 'Orange', hex: '#f97316', text: '#ffffff' },
-      { name: 'Purple', hex: '#a855f7', text: '#ffffff' }
+      { name: 'Red', gradient: 'linear-gradient(145deg, #f87171, #dc2626)', glow: 'rgba(239, 68, 68, 0.5)', text: '#ffffff' },
+      { name: 'Blue', gradient: 'linear-gradient(145deg, #60a5fa, #2563eb)', glow: 'rgba(59, 130, 246, 0.5)', text: '#ffffff' },
+      { name: 'Green', gradient: 'linear-gradient(145deg, #4ade80, #16a34a)', glow: 'rgba(34, 197, 94, 0.5)', text: '#ffffff' },
+      { name: 'Yellow', gradient: 'linear-gradient(145deg, #fde047, #ca8a04)', glow: 'rgba(234, 179, 8, 0.5)', text: '#111827' },
+      { name: 'Orange', gradient: 'linear-gradient(145deg, #fb923c, #ea580c)', glow: 'rgba(249, 115, 22, 0.5)', text: '#ffffff' },
+      { name: 'Purple', gradient: 'linear-gradient(145deg, #c084fc, #7e22ce)', glow: 'rgba(168, 85, 247, 0.5)', text: '#ffffff' }
     ];
 
+    let selectedCount = 1;
     let rollHistory = [];
     let wins = parseInt(localStorage.getItem('diceWins') || '0', 10);
     let losses = parseInt(localStorage.getItem('diceLosses') || '0', 10);
     let isRolling = false;
 
-    // Load saved scores immediately
-    document.getElementById('wins-text').textContent = 'Wins: ' + wins;
-    document.getElementById('losses-text').textContent = 'Losses: ' + losses;
+    document.getElementById('wins-text').textContent = wins;
+    document.getElementById('losses-text').textContent = losses;
+    document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
-    function updateDieSlots() {
+    // PC Keyboard Shortcuts (ignored while typing inside Stream Notes)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === document.getElementById('stream-notes')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        rollColorDice();
+      } else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        selectDiceCount(parseInt(e.key, 10));
+      }
+    });
+
+    function saveStreamNotes() {
+      const text = document.getElementById('stream-notes').value;
+      localStorage.setItem('streamNotes', text);
+    }
+
+    function clearStreamBox() {
+      document.getElementById('stream-notes').value = '';
+      localStorage.setItem('streamNotes', '');
+    }
+
+    function selectDiceCount(count) {
       if (isRolling) return;
-      const count = parseInt(document.getElementById('dice-count').value, 10);
+      selectedCount = count;
+
+      const pills = document.querySelectorAll('.pill-btn');
+      pills.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === count);
+      });
+
       const container = document.getElementById('dice-container');
       container.innerHTML = '';
       for (let i = 0; i < count; i++) {
@@ -250,15 +492,24 @@
       }
     }
 
+    function applyColorToDie(die, face) {
+      die.style.background = face.gradient;
+      die.style.borderColor = 'rgba(255, 255, 255, 0.35)';
+      die.style.boxShadow = `0 8px 20px ${face.glow}, inset 0 2px 3px rgba(255, 255, 255, 0.35)`;
+      die.style.color = face.text;
+      die.style.textShadow = face.text === '#ffffff' ? '0 1px 3px rgba(0,0,0,0.4)' : 'none';
+      die.textContent = face.name;
+    }
+
     function adjustScore(type, amount) {
       if (type === 'wins') {
         wins += amount;
         localStorage.setItem('diceWins', wins);
-        document.getElementById('wins-text').textContent = 'Wins: ' + wins;
+        document.getElementById('wins-text').textContent = wins;
       } else if (type === 'losses') {
         losses += amount;
         localStorage.setItem('diceLosses', losses);
-        document.getElementById('losses-text').textContent = 'Losses: ' + losses;
+        document.getElementById('losses-text').textContent = losses;
       }
     }
 
@@ -267,8 +518,8 @@
       losses = 0;
       localStorage.setItem('diceWins', 0);
       localStorage.setItem('diceLosses', 0);
-      document.getElementById('wins-text').textContent = 'Wins: 0';
-      document.getElementById('losses-text').textContent = 'Losses: 0';
+      document.getElementById('wins-text').textContent = 0;
+      document.getElementById('losses-text').textContent = 0;
     }
 
     function rollColorDice() {
@@ -276,36 +527,28 @@
       isRolling = true;
 
       const diceContainer = document.getElementById('dice-container');
-      const count = parseInt(document.getElementById('dice-count').value, 10);
       const rollBtn = document.getElementById('roll-btn');
       const historyDisplay = document.getElementById('history');
 
-      // Ensure exact number of dice exist without destroying layout
-      if (diceContainer.children.length !== count) {
-        updateDieSlots();
+      if (diceContainer.children.length !== selectedCount) {
+        selectDiceCount(selectedCount);
       }
 
       const diceElements = Array.from(diceContainer.children);
       rollBtn.disabled = true;
 
-      // Start smooth GPU tumble animation
       diceElements.forEach(die => {
         die.classList.remove('pop');
         die.classList.add('rolling');
       });
 
-      // Rapidly flash colors while tumbling so it feels alive
       const cycleInterval = setInterval(() => {
         diceElements.forEach(die => {
           const preview = colorFaces[Math.floor(Math.random() * colorFaces.length)];
-          die.style.backgroundColor = preview.hex;
-          die.style.borderColor = preview.hex;
-          die.style.color = preview.text;
-          die.textContent = preview.name;
+          applyColorToDie(die, preview);
         });
       }, 65);
 
-      // Stop and land cleanly with a spring pop
       setTimeout(() => {
         clearInterval(cycleInterval);
         let rolledNames = [];
@@ -314,12 +557,8 @@
           const landedColor = colorFaces[Math.floor(Math.random() * colorFaces.length)];
           
           die.classList.remove('rolling');
-          die.style.backgroundColor = landedColor.hex;
-          die.style.borderColor = landedColor.hex;
-          die.style.color = landedColor.text;
-          die.textContent = landedColor.name;
+          applyColorToDie(die, landedColor);
 
-          // Trigger spring bounce
           void die.offsetWidth;
           die.classList.add('pop');
 
@@ -329,7 +568,7 @@
         rollBtn.disabled = false;
         isRolling = false;
 
-        rollHistory.unshift(count + ' Die: ' + rolledNames.join(', '));
+        rollHistory.unshift(selectedCount + ' Die: ' + rolledNames.join(', '));
         if (rollHistory.length > 3) rollHistory.pop();
         historyDisplay.textContent = 'Recent:\n' + rollHistory.join('\n');
       }, 420);
