@@ -1,0 +1,94 @@
+import SwiftUI
+
+struct ContentView: View {
+    @State private var selectedSides = 6
+    @State private var rollResult = "-"
+    @State private var isRolling = false
+    @State private var history: [String] = []
+    
+    let availableDice = [4, 6, 8, 10, 12, 20]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 30) {
+                // Dice Display Box
+                ZStack {
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(Color(.systemGray6))
+                        .frame(width: 160, height: 160)
+                        .shadow(radius: 5)
+                    
+                    Text(rollResult)
+                        .font(.system(size: 70, weight: .bold))
+                        .foregroundColor(.indigo)
+                        .scaleEffect(isRolling ? 1.2 : 1.0)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.4), value: isRolling)
+                }
+                .padding(.top, 20)
+
+                // Dice Type Selector
+                Picker("Dice Type", selection: $selectedSides) {
+                    ForEach(availableDice, id: \.self) { sides in
+                        Text("D\(sides)").tag(sides)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                // Roll Button
+                Button(action: rollDice) {
+                    Text("Roll Dice")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.indigo)
+                        .cornerRadius(12)
+                }
+                .padding(.horizontal)
+                .disabled(isRolling)
+
+                // History Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Recent Rolls")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(history, id: \.self) { item in
+                                Text(item)
+                                    .font(.system(.body, design: .monospaced))
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 120)
+                }
+                .padding(.horizontal)
+                
+                Spacer()
+            }
+            .navigationTitle("iOS Dice Roller")
+        }
+    }
+
+    func rollDice() {
+        isRolling = true
+        
+        // Simulate roll animation delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            let result = Int.random(in: 1...selectedSides)
+            rollResult = "\(result)"
+            isRolling = false
+            
+            history.insert("D\(selectedSides): \(result)", at: 0)
+            if history.count > 5 {
+                history.removeLast()
+            }
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}
