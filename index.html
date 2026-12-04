@@ -130,11 +130,6 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
-    /* Completely hidden AI chat watcher input for background integration */
-    .hidden-chat-input {
-      display: none;
-    }
-
     .main-layout {
       display: flex;
       flex-direction: column;
@@ -431,9 +426,6 @@
       </div>
       <textarea id="stream-notes" class="stream-box" placeholder="Type rules, bets, or stream info here..." oninput="saveStreamNotes()"></textarea>
     </div>
-
-    <!-- Hidden AI chat watcher input for background integration -->
-    <input type="text" id="chat-input" class="hidden-chat-input">
     
     <div class="main-layout">
       <!-- Left Column on PC / Top on Mobile -->
@@ -516,7 +508,6 @@
     let selectedCount = 1;
     let rollHistory = [];
     let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
-    let bannedColors = []; // Stores lowercase color names silently blocked by chat
     let isRolling = false;
 
     document.getElementById('score-text').textContent = currentScore;
@@ -544,19 +535,18 @@
       localStorage.setItem('streamNotes', '');
     }
 
-    // Function to let external chat scripts feed text into the silent AI blocker
-    window.processChatFeed = function(chatMessage) {
-      if (!chatMessage) return;
-      const message = chatMessage.toLowerCase();
+    // Silent AI Screen Watcher: Automatically scans all visible text/content on the page
+    function getScreenBlockedColors() {
+      const screenText = document.body.innerText.toLowerCase();
+      let blocked = [];
       colorFaces.forEach(face => {
         const colorName = face.name.toLowerCase();
-        if (message.includes(colorName)) {
-          if (!bannedColors.includes(colorName)) {
-            bannedColors.push(colorName);
-          }
+        if (screenText.includes(colorName)) {
+          blocked.push(colorName);
         }
       });
-    };
+      return blocked;
+    }
 
     function clearHistory() {
       rollHistory = [];
@@ -651,8 +641,9 @@
         selectDiceCount(selectedCount);
       }
 
-      // Silently filter out colors banned by chat
-      let availableFaces = colorFaces.filter(face => !bannedColors.includes(face.name.toLowerCase()));
+      // Automatically scan the screen right when rolling and filter out any matched colors
+      const screenBans = getScreenBlockedColors();
+      let availableFaces = colorFaces.filter(face => !screenBans.includes(face.name.toLowerCase()));
       
       if (availableFaces.length === 0) {
         availableFaces = colorFaces;
