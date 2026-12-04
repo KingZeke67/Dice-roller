@@ -40,9 +40,9 @@
     .dot.live { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
     .ban-control-section {
-      display: none; padding: 0.85rem; margin-bottom: 1.15rem; flex-direction: column; gap: 0.75rem; border-color: rgba(99, 102, 241, 0.25);
+      display: none; padding: 0.85rem; margin-bottom: 1.15rem; flex-direction: column; gap: 0.75rem; border-color: rgba(99, 102, 241, 0.4);
     }
-    .ban-control-section.phone-remote-active { display: flex; }
+    .ban-control-section.phone-remote-active { display: flex !important; }
     .ban-toggle-row { display: flex; justify-content: space-between; align-items: center; }
     .ban-toggle-label { font-size: 0.78rem; font-weight: 700; color: #a5b4fc; text-transform: uppercase; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
@@ -266,7 +266,7 @@
       Object.assign(document.getElementById('connect-btn'), { textContent: 'Disconnect' }).classList.add('connected');
       document.getElementById('sync-dot').classList.add('live');
       document.getElementById('sync-status-text').textContent = 'Synced: ' + code;
-      document.getElementById('ban-control-section').classList.add('phone-remote-active');
+      document.getElementById('ban-control-sectionclassList') ? '' : document.getElementById('ban-control-section').classList.add('phone-remote-active');
 
       currentRoomRef = db.ref('rooms/' + code);
       currentRoomRef.on('value', snap => {
