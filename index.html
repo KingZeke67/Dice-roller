@@ -367,6 +367,7 @@
       margin-top: 6px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
       cursor: default;
+      pointer-events: auto;
     }
 
     .movable-settings-tab.open .movable-content-box {
@@ -500,7 +501,7 @@
   <!-- Entirely Movable Settings Tab & Box -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
-    <div class="movable-content-box" onclick="event.stopPropagation()">
+    <div class="movable-content-box" id="movable-content-box" onclick="event.stopPropagation()">
       <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
         <span>Stream Settings</span>
         <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
@@ -654,15 +655,15 @@
       connectToRoom(connectedRoom);
     }
 
-    // Entire Movable Settings Box Logic
+    // Movable Settings Box Logic with Event Propagation Safeguards
     const tabContainer = document.getElementById('movable-settings-tab');
+    const contentBox = document.getElementById('movable-content-box');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
-    tabContainer.addEventListener('pointerdown', dragStart);
-    document.addEventListener('pointermove', drag);
-    document.addEventListener('pointerup', dragEnd);
-
-    function dragStart(e) {
+    tabContainer.addEventListener('pointerdown', (e) => {
+      // Prevent drag initiation if clicking directly on interactive elements inside content box
+      if (e.target.closest('.movable-content-box')) return;
+      
       isDragging = true;
       hasMoved = false;
       startX = e.clientX;
@@ -674,9 +675,9 @@
       tabContainer.style.top = initialY + 'px';
       tabContainer.style.left = initialX + 'px';
       tabContainer.setPointerCapture(e.pointerId);
-    }
+    });
 
-    function drag(e) {
+    document.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
@@ -685,16 +686,21 @@
       }
       tabContainer.style.left = (initialX + dx) + 'px';
       tabContainer.style.top = (initialY + dy) + 'px';
-    }
+    });
 
-    function dragEnd(e) {
+    document.addEventListener('pointerup', (e) => {
       if (!isDragging) return;
       isDragging = false;
       if (!hasMoved) {
-        tabContainer.classList.toggle('open');
+        // Toggle open state only if clicking the toggle header button area
+        if (e.target.id === 'movable-handle' || e.target.classList.contains('movable-toggle-btn')) {
+          tabContainer.classList.toggle('open');
+        }
       }
-      tabContainer.releasePointerCapture(e.pointerId);
-    }
+      try {
+        tabContainer.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+    });
 
     function toggleSettingsTab() {
       tabContainer.classList.toggle('open');
