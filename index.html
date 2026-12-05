@@ -22,10 +22,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background-color: #2563eb;
+      background-color: #60a5fa;
       background-image: 
-        radial-gradient(circle, rgba(255,255,255,0.12) 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
+        radial-gradient(circle, rgba(255,255,255,0.25) 2px, transparent 2px);
+      background-size: 32px 32px;
       overflow-x: hidden;
       user-select: none;
       -webkit-user-select: none;
@@ -44,12 +44,12 @@
 
     .title-area {
       text-align: center;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.6rem;
     }
 
     .main-logo {
       font-family: 'Fredoka', sans-serif;
-      font-size: 2.35rem;
+      font-size: 2.6rem;
       font-weight: 700;
       letter-spacing: 1px;
       margin: 0;
@@ -57,46 +57,197 @@
       background: linear-gradient(180deg, #ffe249 0%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 0 #111111) drop-shadow(0 5px 10px rgba(0,0,0,0.45));
+      filter: drop-shadow(0 3px 0 #111111) drop-shadow(0 5px 10px rgba(0,0,0,0.35));
       text-transform: uppercase;
     }
 
-    .sub-logo {
-      font-size: 0.68rem;
-      font-weight: 900;
-      letter-spacing: 1.6px;
-      color: #d1d5db;
-      text-transform: uppercase;
-      margin-top: 4px;
-      text-shadow: 0 2px 0 #000;
-    }
-
-    .main-card {
+    /* Main Action Area styled like the reference */
+    .action-panel {
       width: 100%;
-      background: rgba(20, 21, 24, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 2px solid #2b2e36;
-      border-radius: 14px;
-      padding: 1rem;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 1rem;
     }
 
-    .card-heading {
+    .go-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #111827;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      padding: 1rem;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #854d0e, 0 10px 20px rgba(0,0,0,0.3);
+      transition: transform 0.08s;
       text-align: center;
-      font-size: 1.05rem;
+    }
+
+    .go-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #854d0e, 0 5px 10px rgba(0,0,0,0.3);
+    }
+
+    .go-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Score and Modifier Board Bar */
+    .score-board-box {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 12px;
+      padding: 0.6rem 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-col-side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .score-mod-btn {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .score-mod-btn:active { background: rgba(0, 0, 0, 0.4); }
+
+    .score-main-display {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .streak-row {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Users Online status */
+    .online-status-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      margin-bottom: 0.75rem;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Install App Promo Box */
+    .install-app-card {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 14px;
+      padding: 0.85rem;
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+    .install-title {
+      font-size: 0.95rem;
       font-weight: 900;
       letter-spacing: 0.5px;
+      color: #ffffff;
       text-transform: uppercase;
-      margin: 0 0 0.75rem 0;
+      margin-bottom: 2px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .install-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      font-style: italic;
+    }
+
+    /* Possible Colors Bar */
+    .possible-colors-card {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.85rem;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Anti-Ban Mode Toggle Bar */
+    .antiban-bar {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      font-weight: 900;
       color: #ffffff;
     }
 
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #374151;
+      transition: .3s;
+      border-radius: 24px;
+      border: 2px solid #000;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Top Controls & Dice Arena */
     .top-controls-row {
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.9fr;
       gap: 6px;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1rem;
     }
 
     .white-select, .static-pill {
@@ -113,7 +264,6 @@
       outline: none;
       cursor: pointer;
     }
-
     .static-pill {
       display: flex;
       align-items: center;
@@ -126,7 +276,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
       padding: 0.35rem;
       position: relative;
     }
@@ -150,7 +300,7 @@
       justify-content: center;
       align-items: center;
       position: relative;
-      box-shadow: 0 5px 0 #090a0c, 0 8px 16px rgba(0,0,0,0.6);
+      box-shadow: 0 5px 0 #090a0c, 0 8px 16px rgba(0,0,0,0.4);
       transition: transform 0.2s ease;
     }
 
@@ -180,33 +330,9 @@
       50% { transform: scale(0.85) rotateX(90deg); opacity: 0.7; }
       100% { transform: scale(1) rotateX(180deg); }
     }
-
     .dice-display.pop { transform: scale(1.12); }
 
-    .seed-row {
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      color: #9ca3af;
-      margin-bottom: 0.75rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #6b7280;
-      display: inline-block;
-    }
-    .live-dot.connected {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
-
+    /* History & Notes Drawers */
     .action-stack {
       display: flex;
       flex-direction: column;
@@ -229,76 +355,24 @@
       align-items: center;
       gap: 6px;
     }
+    .history-toggle-btn span.link-text { color: #2563eb; text-decoration: underline; }
 
-    .history-toggle-btn span.link-text {
-      color: #2563eb;
-      text-decoration: underline;
-    }
-
-    .go-btn {
-      width: 100%;
-      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-      color: #111827;
-      border: 2px solid #000000;
-      border-radius: 7px;
-      padding: 0.75rem;
-      font-size: 0.95rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #854d0e;
-      transition: transform 0.08s;
-    }
-
-    .go-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #854d0e;
-    }
-
-    .go-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .score-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #1f2229;
-      border: 1px solid #323640;
-      border-radius: 7px;
-      padding: 0.35rem 0.5rem;
+    .drawer-box {
+      display: none;
+      background: #1b1d23;
+      border: 1px solid #2f333d;
+      border-radius: 9px;
+      padding: 0.7rem;
       margin-bottom: 0.65rem;
     }
-
-    .score-step-btn {
-      background: #2d313b;
-      color: #ffffff;
-      border: 1px solid #454a57;
-      border-radius: 5px;
-      width: 34px;
-      height: 26px;
-      font-size: 0.95rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .score-step-btn:active { background: #3f4452; }
-
-    .score-display {
-      font-size: 0.95rem;
-      font-weight: 900;
-      color: #ffffff;
-      cursor: pointer;
-    }
+    .drawer-box.open { display: block; }
 
     .sub-pill-row {
       display: flex;
       justify-content: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 0;
+      margin-bottom: 0.65rem;
     }
 
     .dark-mini-btn {
@@ -311,142 +385,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-
-    .dark-mini-btn.active {
-      background: #eab308;
-      color: #111827;
-      border-color: #000;
-    }
-
-    .drawer-box {
-      display: none;
-      background: #1b1d23;
-      border: 1px solid #2f333d;
-      border-radius: 9px;
-      padding: 0.7rem;
-      margin-bottom: 0.65rem;
-    }
-
-    .drawer-box.open { display: block; }
-
-    /* Clean Movable Settings Box with explicit click handler */
-    .movable-settings-tab {
-      position: fixed;
-      top: 30px;
-      right: 20px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .movable-toggle-btn {
-      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-      color: #111827;
-      border: 2px solid #000;
-      border-radius: 999px;
-      padding: 0.5rem 1rem;
-      font-size: 0.75rem;
-      font-weight: 900;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .movable-content-box {
-      display: none;
-      width: 270px;
-      background: rgba(20, 21, 24, 0.95);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 2px solid #373b47;
-      border-radius: 12px;
-      padding: 0.85rem;
-      margin-top: 6px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-    }
-
-    .movable-settings-tab.open .movable-content-box {
-      display: block;
-    }
-
-    .sync-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 0.65rem;
-    }
-
-    .dark-input {
-      flex: 1;
-      background: #111317;
-      border: 1px solid #373b47;
-      border-radius: 6px;
-      padding: 0.4rem 0.6rem;
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .connect-btn {
-      background: #22c55e;
-      color: #052e16;
-      border: none;
-      border-radius: 6px;
-      padding: 0.4rem 0.75rem;
-      font-size: 0.75rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .connect-btn.connected {
-      background: #ef4444;
-      color: #ffffff;
-    }
-
-    .settings-sub-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: #9ca3af;
-      text-transform: uppercase;
-    }
-
-    .settings-select {
-      background: #1f222d;
-      color: #fff;
-      border: 1px solid #373b47;
-      border-radius: 5px;
-      padding: 0.2rem 0.4rem;
-      font-size: 0.7rem;
-      font-weight: 800;
-      outline: none;
-    }
-
-    .bans-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
-      margin-top: 0.35rem;
-    }
-
-    .ban-chip {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: #121317;
-      border: 1px solid #2c303a;
-      border-radius: 6px;
-      padding: 0.32rem 0.45rem;
-      font-size: 0.7rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .ban-chip input { accent-color: #eab308; }
+    .dark-mini-btn.active { background: #eab308; color: #111827; border-color: #000; }
 
     .notes-area {
       width: 100%;
@@ -470,7 +409,6 @@
       flex-direction: column;
       gap: 5px;
     }
-
     .recent-row {
       display: flex;
       justify-content: space-between;
@@ -482,7 +420,6 @@
       font-weight: 800;
       color: #9ca3af;
     }
-
     .recent-swatches { display: flex; gap: 4px; }
     .swatch {
       width: 18px;
@@ -490,11 +427,78 @@
       border-radius: 4px;
       border: 1.5px solid #ffffff;
     }
+
+    /* Movable Settings Box */
+    .movable-settings-tab {
+      position: fixed;
+      top: 30px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      touch-action: none;
+      cursor: grab;
+    }
+    .movable-settings-tab:active { cursor: grabbing; }
+
+    .movable-toggle-btn {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #111827;
+      border: 2px solid #000;
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .movable-content-box {
+      display: none;
+      width: 270px;
+      background: rgba(20, 21, 24, 0.96);
+      backdrop-filter: blur(10px);
+      border: 2px solid #373b47;
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-top: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      cursor: default;
+    }
+    .movable-settings-tab.open .movable-content-box { display: block; }
+
+    .sync-row { display: flex; gap: 6px; margin-bottom: 0.65rem; }
+    .dark-input {
+      flex: 1; background: #111317; border: 1px solid #373b47; border-radius: 6px;
+      padding: 0.4rem 0.6rem; color: #ffffff; font-size: 0.78rem; font-weight: 700; outline: none;
+    }
+    .connect-btn {
+      background: #22c55e; color: #052e16; border: none; border-radius: 6px;
+      padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 900; cursor: pointer;
+    }
+    .connect-btn.connected { background: #ef4444; color: #ffffff; }
+
+    .settings-sub-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; font-size: 0.7rem; font-weight: 900; color: #9ca3af; text-transform: uppercase;
+    }
+    .settings-select {
+      background: #1f222d; color: #fff; border: 1px solid #373b47; border-radius: 5px;
+      padding: 0.2rem 0.4rem; font-size: 0.7rem; font-weight: 800; outline: none;
+    }
+    .bans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 0.35rem; }
+    .ban-chip {
+      display: flex; align-items: center; gap: 5px; background: #121317; border: 1px solid #2c303a;
+      border-radius: 6px; padding: 0.32rem 0.45rem; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+    }
+    .ban-chip input { accent-color: #eab308; }
   </style>
 </head>
 <body>
 
-  <!-- Settings Box with Reliable Click Handler -->
+  <!-- Movable Settings Box -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle" onclick="toggleSettingsTab()">⚙️ Settings</button>
     <div class="movable-content-box" onclick="event.stopPropagation()">
@@ -502,23 +506,18 @@
         <span>Stream Settings</span>
         <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
       </div>
-
       <div class="sync-row">
         <input type="text" id="room-input" class="dark-input" placeholder="Room code">
         <button type="button" id="connect-btn" class="connect-btn" onclick="toggleRoomConnection()">Connect</button>
       </div>
-
       <div class="settings-sub-row">
         <span>Ban System</span>
-        <select id="ban-mode-select" class="settings-select" onchange="pushStateToCloud();">
+        <select id="ban-mode-select" class="settings-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
           <option value="on" selected>ON</option>
           <option value="off">OFF</option>
         </select>
       </div>
-
-      <div style="font-size:0.65rem; font-weight:900; color:#9ca3af; text-transform:uppercase; margin-top:6px;">
-        Pick Colors to Ban
-      </div>
+      <div style="font-size:0.65rem; font-weight:900; color:#9ca3af; text-transform:uppercase; margin-top:6px;">Pick Colors to Ban</div>
       <div class="bans-grid" id="manual-bans-grid">
         <label class="ban-chip"><input type="checkbox" value="red" onchange="handleBanChange()"> <span style="color:#f87171;">Red</span></label>
         <label class="ban-chip"><input type="checkbox" value="blue" onchange="handleBanChange()"> <span style="color:#60a5fa;">Blue</span></label>
@@ -533,79 +532,108 @@
   <div class="app-wrapper">
     <div class="title-area">
       <h1 class="main-logo">ONLINE DICE</h1>
-      <div class="sub-logo">VIRTUAL DICE SIMULATOR</div>
     </div>
 
-    <div class="main-card">
-      <h2 class="card-heading">ROLL COLORED DICE</h2>
+    <!-- Action Panel with GO AGAIN! and Scoreboard matching screenshot -->
+    <div class="action-panel">
+      <button type="button" id="roll-btn" class="go-btn" onclick="rollColorDice()">GO AGAIN !</button>
 
-      <div class="top-controls-row">
-        <select id="dice-count-select" class="white-select" onchange="selectDiceCount(parseInt(this.value, 10))">
-          <option value="1">1 DICE</option>
-          <option value="2">2 DICE</option>
-          <option value="3">3 DICE</option>
-          <option value="4" selected>4 DICE</option>
-          <option value="5">5 DICE</option>
-          <option value="6">6 DICE</option>
-        </select>
-
-        <div class="static-pill">COLOR DIE</div>
-
-        <select id="dice-theme-select" class="white-select">
-          <option value="classic">CLASSIC</option>
-        </select>
-      </div>
-
-      <div class="dice-arena">
-        <div id="dice-container" class="dice-container"></div>
-      </div>
-
-      <div class="seed-row">
-        <span class="live-dot" id="sync-dot"></span>
-        <span id="seed-display">Offline • Local Mode</span>
-      </div>
-
-      <div class="action-stack">
-        <button type="button" class="history-toggle-btn" onclick="toggleDrawer('history-drawer')">
-          <span id="history-count-text">0 rolls</span>
-          <span class="link-text">History</span>
-        </button>
-
-        <button type="button" id="roll-btn" class="go-btn" onclick="rollColorDice()">GO AGAIN!</button>
-      </div>
-
-      <!-- History Drawer -->
-      <div class="drawer-box" id="history-drawer">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.68rem; font-weight:900; color:#9ca3af;">
-          <span>RECENT ROLLS</span>
-          <button type="button" class="dark-mini-btn" onclick="rollHistory=[]; renderHistory(); pushStateToCloud();">Clear</button>
+      <div class="score-board-box">
+        <div class="score-col-side">
+          <button type="button" class="score-mod-btn" onclick="updateScore(-1)">-1</button>
+          <button type="button" class="score-mod-btn" onclick="updateScore(-10)">-10</button>
         </div>
-        <div class="recents-list" id="recents-list">
-          <div style="text-align:center; font-size:0.72rem; color:#6b7280; padding:6px 0;">No rolls yet</div>
+        <div class="score-main-display" id="score-text" title="Tap to reset" onclick="if(confirm('Reset score to 0?')) updateScore(-currentScore)">0</div>
+        <div class="score-col-side" style="align-items: flex-end;">
+          <button type="button" class="score-mod-btn" onclick="updateScore(1)">+1</button>
+          <button type="button" class="score-mod-btn" onclick="updateScore(10)">+10</button>
         </div>
-      </div>
-
-      <!-- Private Scoreboard Bar -->
-      <div class="score-bar">
-        <button type="button" class="score-step-btn" onclick="updateScore(-1)">-</button>
-        <div class="score-display" id="score-text" title="Tap to reset" onclick="if(confirm('Reset score to 0?')) updateScore(-currentScore)">+0</div>
-        <button type="button" class="score-step-btn" onclick="updateScore(1)">+</button>
-      </div>
-
-      <!-- Private Notes Tab Toggle -->
-      <div class="sub-pill-row">
-        <button type="button" class="dark-mini-btn" id="btn-notes-tab" onclick="toggleDrawer('notes-drawer')">Private Device Notes</button>
-      </div>
-
-      <!-- Private Notes Drawer -->
-      <div class="drawer-box" id="notes-drawer">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.65rem; font-weight:900; color:#9ca3af;">
-          <span>PRIVATE NOTES (NOT SYNCED)</span>
-          <button type="button" class="dark-mini-btn" onclick="document.getElementById('stream-notes').value=''; localStorage.removeItem('streamNotes');">Clear</button>
-        </div>
-        <textarea id="stream-notes" class="notes-area" placeholder="Private notes..." oninput="localStorage.setItem('streamNotes', this.value)"></textarea>
       </div>
     </div>
+
+    <div class="streak-row" id="streak-display">Roll Streak: 0 🔥 🎲 (Fire dice)</div>
+
+    <div class="online-status-row">
+      <span class="live-dot" id="sync-dot"></span>
+      <span id="seed-display">Users online: 522</span>
+    </div>
+
+    <!-- Install App Banner -->
+    <div class="install-app-card">
+      <div class="install-title">INSTALL APP</div>
+      <div class="install-sub">Fewer ads, instant access.</div>
+    </div>
+
+    <!-- Possible Colors Footer Bar -->
+    <div class="possible-colors-card" id="possible-colors-bar">
+      Possible colors are: <span style="color:#f87171">Red</span>, <span style="color:#fb923c">Orange</span>, <span style="color:#fde047">Yellow</span>, <span style="color:#4ade80">Green</span>, <span style="color:#60a5fa">Blue</span> and <span style="color:#c084fc">Purple</span>
+    </div>
+
+    <!-- Anti-Ban Mode Toggle Bar -->
+    <div class="antiban-bar">
+      <span>Anti-Ban Mode</span>
+      <label class="switch">
+        <input type="checkbox" id="antiban-toggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Configuration Row -->
+    <div class="top-controls-row">
+      <select id="dice-count-select" class="white-select" onchange="selectDiceCount(parseInt(this.value, 10))">
+        <option value="1">1 DICE</option>
+        <option value="2">2 DICE</option>
+        <option value="3">3 DICE</option>
+        <option value="4" selected>4 DICE</option>
+        <option value="5">5 DICE</option>
+        <option value="6">6 DICE</option>
+      </select>
+
+      <div class="static-pill">COLOR DIE</div>
+
+      <select id="dice-theme-select" class="white-select">
+        <option value="classic">CLASSIC</option>
+      </select>
+    </div>
+
+    <!-- Dice Arena -->
+    <div class="dice-arena">
+      <div id="dice-container" class="dice-container"></div>
+    </div>
+
+    <!-- History & Notes Stack -->
+    <div class="action-stack">
+      <button type="button" class="history-toggle-btn" onclick="toggleDrawer('history-drawer')">
+        <span id="history-count-text">0 rolls</span>
+        <span class="link-text">History</span>
+      </button>
+    </div>
+
+    <!-- History Drawer -->
+    <div class="drawer-box" id="history-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.68rem; font-weight:900; color:#9ca3af;">
+        <span>RECENT ROLLS</span>
+        <button type="button" class="dark-mini-btn" onclick="rollHistory=[]; renderHistory(); pushStateToCloud();">Clear</button>
+      </div>
+      <div class="recents-list" id="recents-list">
+        <div style="text-align:center; font-size:0.72rem; color:#6b7280; padding:6px 0;">No rolls yet</div>
+      </div>
+    </div>
+
+    <!-- Private Notes Tab Toggle -->
+    <div class="sub-pill-row">
+      <button type="button" class="dark-mini-btn" id="btn-notes-tab" onclick="toggleDrawer('notes-drawer')">Private Device Notes</button>
+    </div>
+
+    <!-- Private Notes Drawer -->
+    <div class="drawer-box" id="notes-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.65rem; font-weight:900; color:#9ca3af;">
+        <span>PRIVATE NOTES (NOT SYNCED)</span>
+        <button type="button" class="dark-mini-btn" onclick="document.getElementById('stream-notes').value=''; localStorage.removeItem('streamNotes');">Clear</button>
+      </div>
+      <textarea id="stream-notes" class="notes-area" placeholder="Private notes..." oninput="localStorage.setItem('streamNotes', this.value)"></textarea>
+    </div>
+
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -622,16 +650,17 @@
     let lastSyncedRollId = null;
     let rollHistory = [];
     let currentScore = parseInt(localStorage.getItem('diceScore') || '0', 10);
+    let rollStreak = parseInt(localStorage.getItem('diceStreak') || '0', 10);
     let chatBans = [];
     let selectedCount = 4;
 
     const faces = [
-      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff' },
-      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff' },
-      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff' },
-      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827' },
-      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff' },
-      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff' }
+      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff', hexText: '#f87171' },
+      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff', hexText: '#fb923c' },
+      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827', hexText: '#fde047' },
+      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff', hexText: '#4ade80' },
+      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff', hexText: '#60a5fa' },
+      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff', hexText: '#c084fc' }
     ];
 
     try {
@@ -643,7 +672,9 @@
     }
 
     renderScore();
+    renderStreak();
     selectDiceCount(4, true);
+    updatePossibleColorsFooter();
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
     if (connectedRoom) {
@@ -651,9 +682,47 @@
       connectToRoom(connectedRoom);
     }
 
+    // Movable Settings Box & Drag Logic
+    const tabContainer = document.getElementById('movable-settings-tab');
+    let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
+
+    tabContainer.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || (e.target.tagName === 'BUTTON' && e.target.id !== 'movable-handle')) return;
+      isDragging = true;
+      hasMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = tabContainer.getBoundingClientRect();
+      initialX = rect.left;
+      initialY = rect.top;
+      tabContainer.style.right = 'auto';
+      tabContainer.style.top = initialY + 'px';
+      tabContainer.style.left = initialX + 'px';
+      try { tabContainer.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+      tabContainer.style.left = (initialX + dx) + 'px';
+      tabContainer.style.top = (initialY + dy) + 'px';
+    });
+
+    document.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      try { tabContainer.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!hasMoved) {
+        if (e.target.id === 'movable-handle' || e.target.classList.contains('movable-toggle-btn')) {
+          tabContainer.classList.toggle('open');
+        }
+      }
+    });
+
     function toggleSettingsTab() {
-      const tab = document.getElementById('movable-settings-tab');
-      tab.classList.toggle('open');
+      tabContainer.classList.toggle('open');
     }
 
     function toggleDrawer(id) {
@@ -665,6 +734,7 @@
     }
 
     function handleBanChange() {
+      updatePossibleColorsFooter();
       pushStateToCloud();
     }
 
@@ -673,6 +743,14 @@
       if (!bansEnabled) return [];
       const manual = Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value);
       return [...new Set([...manual, ...chatBans])];
+    }
+
+    function updatePossibleColorsFooter() {
+      const blocked = getBlockedColors();
+      const allowed = faces.filter(f => !blocked.includes(f.name.toLowerCase()));
+      const list = allowed.length ? allowed : faces;
+      const html = list.map(f => `<span style="color:${f.hexText}">${f.name}</span>`).join(', ');
+      document.getElementById('possible-colors-bar').innerHTML = `Possible colors are: ${html}`;
     }
 
     function toggleRoomConnection() {
@@ -685,20 +763,15 @@
         document.getElementById('connect-btn').textContent = 'Connect';
         document.getElementById('connect-btn').classList.remove('connected');
         document.getElementById('sync-dot').classList.remove('connected');
-        document.getElementById('seed-display').textContent = 'Offline • Local Mode';
+        document.getElementById('seed-display').textContent = 'Users online: 522';
         return;
       }
-
       const code = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
       if (code) connectToRoom(code);
     }
 
     function connectToRoom(code) {
-      if (!db) {
-        document.getElementById('seed-display').textContent = 'Firebase unavailable';
-        return;
-      }
-
+      if (!db) return;
       connectedRoom = code;
       localStorage.setItem('syncedRoomCode', code);
       document.getElementById('room-input').disabled = true;
@@ -708,53 +781,37 @@
       document.getElementById('seed-display').textContent = `Room: ${code}`;
 
       currentRoomRef = db.ref('rooms/' + code);
-
       currentRoomRef.on('value', snap => {
         const d = snap.val();
         if (!d) return;
-
         isRemoteUpdate = true;
-
         if (typeof d.banSystemActive === 'boolean') {
           document.getElementById('ban-mode-select').value = d.banSystemActive ? 'on' : 'off';
         }
-
         if (Array.isArray(d.manualBans)) {
           document.querySelectorAll('#manual-bans-grid input').forEach(cb => {
             cb.checked = d.manualBans.includes(cb.value);
           });
         }
-
-        if (Array.isArray(d.chatBans)) {
-          chatBans = d.chatBans;
-        }
-
+        updatePossibleColorsFooter();
         if (Array.isArray(d.history)) {
           rollHistory = d.history;
           renderHistory();
         }
-
         if (d.latestRoll && d.latestRoll.id !== lastSyncedRollId) {
           lastSyncedRollId = d.latestRoll.id;
-          document.getElementById('seed-display').textContent = `Room: ${code} • #${d.latestRoll.id.slice(-7)}`;
           selectDiceCount(d.latestRoll.faces.length, true);
           const diceEls = Array.from(document.getElementById('dice-container').children);
           d.latestRoll.faces.forEach((face, i) => {
             if (diceEls[i]) applyFace(diceEls[i], face);
           });
         }
-
         isRemoteUpdate = false;
-      }, err => {
-        console.error('Firebase listen error:', err);
-        document.getElementById('seed-display').textContent = 'Connection error';
-        document.getElementById('sync-dot').classList.remove('connected');
       });
     }
 
     function pushStateToCloud(extra = {}) {
       if (!currentRoomRef || isRemoteUpdate) return;
-
       const payload = {
         banSystemActive: document.getElementById('ban-mode-select').value === 'on',
         manualBans: Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value),
@@ -762,7 +819,6 @@
         history: rollHistory.length ? rollHistory : null,
         ...extra
       };
-
       currentRoomRef.update(payload).catch(err => console.error('Push failed:', err));
     }
 
@@ -773,7 +829,6 @@
         list.innerHTML = '<div style="text-align:center; font-size:0.72rem; color:#6b7280; padding:6px 0;">No rolls yet</div>';
         return;
       }
-
       list.innerHTML = '';
       rollHistory.forEach((rf, idx) => {
         const row = document.createElement('div');
@@ -791,7 +846,6 @@
       if (isRolling && !skip) return;
       selectedCount = count;
       document.getElementById('dice-count-select').value = String(count);
-
       const container = document.getElementById('dice-container');
       container.innerHTML = '';
       for (let i = 0; i < count; i++) {
@@ -813,14 +867,17 @@
     }
 
     function renderScore() {
-      const prefix = currentScore >= 0 ? '+' : '';
-      document.getElementById('score-text').textContent = `${prefix}${currentScore}`;
+      document.getElementById('score-text').textContent = currentScore;
     }
 
     function updateScore(amt) {
       currentScore += amt;
       localStorage.setItem('diceScore', currentScore);
       renderScore();
+    }
+
+    function renderStreak() {
+      document.getElementById('streak-display').textContent = `Roll Streak: ${rollStreak} 🔥 🎲 (Fire dice)`;
     }
 
     function rollColorDice() {
@@ -850,7 +907,6 @@
       setTimeout(() => {
         try {
           clearInterval(timer);
-
           const landed = dice.map(d => {
             const f = available[Math.floor(Math.random() * available.length)];
             d.classList.remove('rolling');
@@ -864,14 +920,12 @@
           if (rollHistory.length > 30) rollHistory.length = 30;
           renderHistory();
 
+          rollStreak++;
+          localStorage.setItem('diceStreak', rollStreak);
+          renderStreak();
+
           const rollId = Date.now() + '_' + Math.random().toString(36).slice(2, 9);
           lastSyncedRollId = rollId;
-
-          if (connectedRoom) {
-            document.getElementById('seed-display').textContent = `Room: ${connectedRoom} • #${rollId.slice(-7)}`;
-          } else {
-            document.getElementById('seed-display').textContent = `#${rollId.slice(-9)}`;
-          }
 
           pushStateToCloud({
             latestRoll: { id: rollId, faces: landed }
