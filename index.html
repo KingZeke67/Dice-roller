@@ -61,7 +61,6 @@
       text-transform: uppercase;
     }
 
-    /* Main Action Area styled like the reference */
     .action-panel {
       width: 100%;
       display: flex;
@@ -97,7 +96,6 @@
       cursor: not-allowed;
     }
 
-    /* Score and Modifier Board Bar */
     .score-board-box {
       background: rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(6px);
@@ -147,7 +145,6 @@
       margin-bottom: 0.5rem;
     }
 
-    /* Users Online status */
     .online-status-row {
       display: flex;
       justify-content: center;
@@ -167,7 +164,6 @@
       box-shadow: 0 0 8px #22c55e;
     }
 
-    /* Install App Promo Box */
     .install-app-card {
       background: rgba(255, 255, 255, 0.18);
       border: 2px dashed rgba(255, 255, 255, 0.5);
@@ -192,20 +188,6 @@
       font-style: italic;
     }
 
-    /* Possible Colors Bar */
-    .possible-colors-card {
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 0.55rem 0.8rem;
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 0.85rem;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-    }
-
-    /* Anti-Ban Mode Toggle Bar */
     .antiban-bar {
       background: rgba(0, 0, 0, 0.2);
       border-radius: 12px;
@@ -242,7 +224,6 @@
     input:checked + .slider { background-color: #22c55e; }
     input:checked + .slider:before { transform: translateX(20px); }
 
-    /* Top Controls & Dice Arena */
     .top-controls-row {
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.9fr;
@@ -276,7 +257,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 0.85rem;
+      margin-bottom: 1rem;
       padding: 0.35rem;
       position: relative;
     }
@@ -332,7 +313,6 @@
     }
     .dice-display.pop { transform: scale(1.12); }
 
-    /* History & Notes Drawers */
     .action-stack {
       display: flex;
       flex-direction: column;
@@ -428,7 +408,6 @@
       border: 1.5px solid #ffffff;
     }
 
-    /* Movable Settings Box */
     .movable-settings-tab {
       position: fixed;
       top: 30px;
@@ -512,7 +491,7 @@
       </div>
       <div class="settings-sub-row">
         <span>Ban System</span>
-        <select id="ban-mode-select" class="settings-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
+        <select id="ban-mode-select" class="settings-select" onchange="pushStateToCloud();">
           <option value="on" selected>ON</option>
           <option value="off">OFF</option>
         </select>
@@ -534,7 +513,30 @@
       <h1 class="main-logo">ONLINE DICE</h1>
     </div>
 
-    <!-- Action Panel with GO AGAIN! and Scoreboard matching screenshot -->
+    <!-- Dice Arena moved directly to the top -->
+    <div class="dice-arena">
+      <div id="dice-container" class="dice-container"></div>
+    </div>
+
+    <!-- Configuration Row -->
+    <div class="top-controls-row">
+      <select id="dice-count-select" class="white-select" onchange="selectDiceCount(parseInt(this.value, 10))">
+        <option value="1">1 DICE</option>
+        <option value="2">2 DICE</option>
+        <option value="3">3 DICE</option>
+        <option value="4" selected>4 DICE</option>
+        <option value="5">5 DICE</option>
+        <option value="6">6 DICE</option>
+      </select>
+
+      <div class="static-pill">COLOR DIE</div>
+
+      <select id="dice-theme-select" class="white-select">
+        <option value="classic">CLASSIC</option>
+      </select>
+    </div>
+
+    <!-- Action Panel with GO AGAIN! and Scoreboard -->
     <div class="action-panel">
       <button type="button" id="roll-btn" class="go-btn" onclick="rollColorDice()">GO AGAIN !</button>
 
@@ -564,11 +566,6 @@
       <div class="install-sub">Fewer ads, instant access.</div>
     </div>
 
-    <!-- Possible Colors Footer Bar -->
-    <div class="possible-colors-card" id="possible-colors-bar">
-      Possible colors are: <span style="color:#f87171">Red</span>, <span style="color:#fb923c">Orange</span>, <span style="color:#fde047">Yellow</span>, <span style="color:#4ade80">Green</span>, <span style="color:#60a5fa">Blue</span> and <span style="color:#c084fc">Purple</span>
-    </div>
-
     <!-- Anti-Ban Mode Toggle Bar -->
     <div class="antiban-bar">
       <span>Anti-Ban Mode</span>
@@ -576,29 +573,6 @@
         <input type="checkbox" id="antiban-toggle" checked>
         <span class="slider"></span>
       </label>
-    </div>
-
-    <!-- Configuration Row -->
-    <div class="top-controls-row">
-      <select id="dice-count-select" class="white-select" onchange="selectDiceCount(parseInt(this.value, 10))">
-        <option value="1">1 DICE</option>
-        <option value="2">2 DICE</option>
-        <option value="3">3 DICE</option>
-        <option value="4" selected>4 DICE</option>
-        <option value="5">5 DICE</option>
-        <option value="6">6 DICE</option>
-      </select>
-
-      <div class="static-pill">COLOR DIE</div>
-
-      <select id="dice-theme-select" class="white-select">
-        <option value="classic">CLASSIC</option>
-      </select>
-    </div>
-
-    <!-- Dice Arena -->
-    <div class="dice-arena">
-      <div id="dice-container" class="dice-container"></div>
     </div>
 
     <!-- History & Notes Stack -->
@@ -655,12 +629,12 @@
     let selectedCount = 4;
 
     const faces = [
-      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff', hexText: '#f87171' },
-      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff', hexText: '#fb923c' },
-      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827', hexText: '#fde047' },
-      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff', hexText: '#4ade80' },
-      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff', hexText: '#60a5fa' },
-      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff', hexText: '#c084fc' }
+      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827' },
+      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff' }
     ];
 
     try {
@@ -674,7 +648,6 @@
     renderScore();
     renderStreak();
     selectDiceCount(4, true);
-    updatePossibleColorsFooter();
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
     if (connectedRoom) {
@@ -682,7 +655,6 @@
       connectToRoom(connectedRoom);
     }
 
-    // Movable Settings Box & Drag Logic
     const tabContainer = document.getElementById('movable-settings-tab');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
@@ -734,7 +706,6 @@
     }
 
     function handleBanChange() {
-      updatePossibleColorsFooter();
       pushStateToCloud();
     }
 
@@ -743,14 +714,6 @@
       if (!bansEnabled) return [];
       const manual = Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value);
       return [...new Set([...manual, ...chatBans])];
-    }
-
-    function updatePossibleColorsFooter() {
-      const blocked = getBlockedColors();
-      const allowed = faces.filter(f => !blocked.includes(f.name.toLowerCase()));
-      const list = allowed.length ? allowed : faces;
-      const html = list.map(f => `<span style="color:${f.hexText}">${f.name}</span>`).join(', ');
-      document.getElementById('possible-colors-bar').innerHTML = `Possible colors are: ${html}`;
     }
 
     function toggleRoomConnection() {
@@ -793,7 +756,6 @@
             cb.checked = d.manualBans.includes(cb.value);
           });
         }
-        updatePossibleColorsFooter();
         if (Array.isArray(d.history)) {
           rollHistory = d.history;
           renderHistory();
