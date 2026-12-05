@@ -333,12 +333,12 @@
 
     .drawer-box.open { display: block; }
 
-    /* Movable Floating Settings Tab */
+    /* Touch & Mouse Movable Floating Settings Tab */
     .movable-settings-tab {
       position: fixed;
       top: 20px;
       right: 20px;
-      z-index: 100;
+      z-index: 1000;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -350,13 +350,14 @@
       color: #111827;
       border: 2px solid #000;
       border-radius: 999px;
-      padding: 0.4rem 0.85rem;
-      font-size: 0.72rem;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.75rem;
       font-weight: 900;
       cursor: grab;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
       text-transform: uppercase;
       user-select: none;
+      -webkit-user-select: none;
     }
     .movable-toggle-btn:active { cursor: grabbing; }
 
@@ -512,7 +513,7 @@
 </head>
 <body>
 
-  <!-- Movable Floating Settings Tab -->
+  <!-- Fully Movable Floating Settings Tab for Mobile & PC -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
     <div class="movable-content-box">
@@ -592,7 +593,7 @@
         <button type="button" id="roll-btn" class="go-btn" onclick="rollColorDice()">GO AGAIN!</button>
       </div>
 
-      <!-- History Drawer (Past Rolls Shown Here) -->
+      <!-- History Drawer -->
       <div class="drawer-box" id="history-drawer">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.68rem; font-weight:900; color:#9ca3af;">
           <span>RECENT ROLLS</span>
@@ -674,10 +675,10 @@
       connectToRoom(connectedRoom);
     }
 
-    // Movable Tab Logic (Drag and Touch Support)
+    // Touch & Pointer Movable Tab Logic
     const tabContainer = document.getElementById('movable-settings-tab');
     const handle = document.getElementById('movable-handle');
-    let isDragging = false, startX, startY, initialX, initialY;
+    let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
     handle.addEventListener('pointerdown', dragStart);
     document.addEventListener('pointermove', drag);
@@ -685,6 +686,7 @@
 
     function dragStart(e) {
       isDragging = true;
+      hasMoved = false;
       startX = e.clientX;
       startY = e.clientY;
       const rect = tabContainer.getBoundingClientRect();
@@ -698,9 +700,11 @@
 
     function drag(e) {
       if (!isDragging) return;
-      e.preventDefault();
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        hasMoved = true;
+      }
       tabContainer.style.left = (initialX + dx) + 'px';
       tabContainer.style.top = (initialY + dy) + 'px';
     }
@@ -708,8 +712,7 @@
     function dragEnd(e) {
       if (!isDragging) return;
       isDragging = false;
-      // If clicked without dragging much, toggle open/close
-      if (Math.abs(e.clientX - startX) < 5 && Math.abs(e.clientY - startY) < 5) {
+      if (!hasMoved) {
         tabContainer.classList.toggle('open');
       }
       handle.releasePointerCapture(e.pointerId);
