@@ -17,24 +17,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      /* Uses your exact uploaded Lego background image */
+      background-image: url('lego-bg.jpg'); /* Replace 'lego-bg.jpg' with your hosted image link or filename if stored locally */
       background-color: #000000;
-      /* Built directly from your exact Lego background screenshot */
-      background-image: 
-        /* Golden dragon top right */
-        radial-gradient(circle at 71% 10%, #fbbf24 0 5px, transparent 6px),
-        /* White LEGO Clouds */
-        radial-gradient(ellipse 45px 18px at 10% 8%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 65px 22px at 36% 16%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 55px 20px at 58% 12%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 75px 25px at 85% 12%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 35px 15px at 94% 20%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 50px 18px at 22% 31%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 50px 18px at 55% 32%, #ffffff 0 100%, transparent 101px),
-        radial-gradient(ellipse 40px 16px at 80% 32%, #ffffff 0 100%, transparent 101px),
-        /* Mid ground terrain & tree trunks */
-        linear-gradient(180deg, transparent 48%, #4a382c 48% 54%, #2b211a 54% 56%, #333333 56% 57%, #1a1a1a 57% 100%);
-      background-size: 100% 100vh;
+      background-size: cover;
+      background-position: center;
       background-repeat: no-repeat;
+      background-attachment: fixed;
       overflow-x: hidden;
     }
 
