@@ -2,29 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Native App Viewport & iOS Status Bar Settings -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Online Dice">
   <title>ONLINE DICE - Virtual Dice Simulator</title>
+  
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
     body {
       margin: 0;
-      padding: 1rem;
+      padding: env(safe-area-inset-top, 1rem) 1rem env(safe-area-inset-bottom, 1rem) 1rem;
       min-height: 100vh;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      /* Uses your exact uploaded Lego background image */
-      background-image: url('lego-bg.jpg'); /* Replace 'lego-bg.jpg' with your hosted image link or filename if stored locally */
+      background-image: url('lego-bg.jpg');
       background-color: #000000;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       background-attachment: fixed;
       overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .app-wrapper {
@@ -35,13 +41,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: 1.5rem;
+      padding-bottom: 2rem;
     }
 
     .title-area {
       text-align: center;
       margin-bottom: 0.9rem;
-      user-select: none;
     }
 
     .main-logo {
@@ -71,7 +76,8 @@
     .main-card {
       width: 100%;
       background: rgba(20, 21, 24, 0.92);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 2px solid #2b2e36;
       border-radius: 14px;
       padding: 1rem;
@@ -147,7 +153,6 @@
       position: relative;
       box-shadow: 0 5px 0 #090a0c, 0 8px 16px rgba(0,0,0,0.6);
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      user-select: none;
     }
 
     .dice-pip {
@@ -284,7 +289,6 @@
       font-weight: 900;
       color: #ffffff;
       cursor: pointer;
-      user-select: none;
     }
 
     .sub-pill-row {
@@ -323,10 +327,10 @@
 
     .drawer-box.open { display: block; }
 
-    /* Movable Floating Settings Tab */
+    /* Fully Movable Floating Settings Tab */
     .movable-settings-tab {
       position: fixed;
-      top: 20px;
+      top: 30px;
       right: 20px;
       z-index: 1000;
       display: flex;
@@ -340,21 +344,21 @@
       color: #111827;
       border: 2px solid #000;
       border-radius: 999px;
-      padding: 0.45rem 0.95rem;
+      padding: 0.5rem 1rem;
       font-size: 0.75rem;
       font-weight: 900;
       cursor: grab;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
       text-transform: uppercase;
-      user-select: none;
-      -webkit-user-select: none;
     }
     .movable-toggle-btn:active { cursor: grabbing; }
 
     .movable-content-box {
       display: none;
       width: 270px;
-      background: #141518;
+      background: rgba(20, 21, 24, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 2px solid #373b47;
       border-radius: 12px;
       padding: 0.85rem;
@@ -503,7 +507,7 @@
 </head>
 <body>
 
-  <!-- Movable Floating Settings Tab -->
+  <!-- Movable Settings Tab -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
     <div class="movable-content-box">
@@ -665,7 +669,7 @@
       connectToRoom(connectedRoom);
     }
 
-    // Touch & Pointer Movable Tab Logic
+    // Movable Tab Logic for Mobile & Desktop
     const tabContainer = document.getElementById('movable-settings-tab');
     const handle = document.getElementById('movable-handle');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
