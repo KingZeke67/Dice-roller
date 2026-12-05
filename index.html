@@ -328,7 +328,7 @@
 
     .drawer-box.open { display: block; }
 
-    /* Entire Movable Settings Box */
+    /* Movable Settings Box */
     .movable-settings-tab {
       position: fixed;
       top: 30px;
@@ -352,7 +352,7 @@
       font-weight: 900;
       box-shadow: 0 4px 14px rgba(0,0,0,0.65);
       text-transform: uppercase;
-      pointer-events: none;
+      cursor: pointer;
     }
 
     .movable-content-box {
@@ -367,7 +367,6 @@
       margin-top: 6px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
       cursor: default;
-      pointer-events: auto;
     }
 
     .movable-settings-tab.open .movable-content-box {
@@ -498,10 +497,10 @@
 </head>
 <body>
 
-  <!-- Entirely Movable Settings Tab & Box -->
+  <!-- Movable Settings Box -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
-    <div class="movable-content-box" id="movable-content-box" onclick="event.stopPropagation()">
+    <div class="movable-content-box" onclick="event.stopPropagation()">
       <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
         <span>Stream Settings</span>
         <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
@@ -655,15 +654,15 @@
       connectToRoom(connectedRoom);
     }
 
-    // Movable Settings Box Logic with Event Propagation Safeguards
+    // Movable Settings Box & Toggle Logic
     const tabContainer = document.getElementById('movable-settings-tab');
-    const contentBox = document.getElementById('movable-content-box');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
     tabContainer.addEventListener('pointerdown', (e) => {
-      // Prevent drag initiation if clicking directly on interactive elements inside content box
-      if (e.target.closest('.movable-content-box')) return;
-      
+      // Don't initiate drag if clicking form elements inside the opened menu
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON' && e.target !== document.getElementById('movable-handle')) {
+        return;
+      }
       isDragging = true;
       hasMoved = false;
       startX = e.clientX;
@@ -674,7 +673,9 @@
       tabContainer.style.right = 'auto';
       tabContainer.style.top = initialY + 'px';
       tabContainer.style.left = initialX + 'px';
-      tabContainer.setPointerCapture(e.pointerId);
+      try {
+        tabContainer.setPointerCapture(e.pointerId);
+      } catch (err) {}
     });
 
     document.addEventListener('pointermove', (e) => {
@@ -691,15 +692,16 @@
     document.addEventListener('pointerup', (e) => {
       if (!isDragging) return;
       isDragging = false;
+      try {
+        tabContainer.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+
+      // If it was just clicked without dragging, toggle settings open/closed when hitting the toggle button
       if (!hasMoved) {
-        // Toggle open state only if clicking the toggle header button area
         if (e.target.id === 'movable-handle' || e.target.classList.contains('movable-toggle-btn')) {
           tabContainer.classList.toggle('open');
         }
       }
-      try {
-        tabContainer.releasePointerCapture(e.pointerId);
-      } catch (err) {}
     });
 
     function toggleSettingsTab() {
