@@ -333,8 +333,8 @@
 
     .drawer-box.open { display: block; }
 
-    /* Floating Movable Ban System Drawer */
-    .floating-ban-tab {
+    /* Movable Floating Settings Tab */
+    .movable-settings-tab {
       position: fixed;
       top: 20px;
       right: 20px;
@@ -342,9 +342,10 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      touch-action: none;
     }
 
-    .floating-toggle-btn {
+    .movable-toggle-btn {
       background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
       color: #111827;
       border: 2px solid #000;
@@ -352,14 +353,16 @@
       padding: 0.4rem 0.85rem;
       font-size: 0.72rem;
       font-weight: 900;
-      cursor: pointer;
+      cursor: grab;
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
       text-transform: uppercase;
+      user-select: none;
     }
+    .movable-toggle-btn:active { cursor: grabbing; }
 
-    .floating-content-box {
+    .movable-content-box {
       display: none;
-      width: 260px;
+      width: 270px;
       background: #141518;
       border: 2px solid #373b47;
       border-radius: 12px;
@@ -368,14 +371,14 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
     }
 
-    .floating-ban-tab.open .floating-content-box {
+    .movable-settings-tab.open .movable-content-box {
       display: block;
     }
 
     .sync-row {
       display: flex;
       gap: 6px;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.65rem;
     }
 
     .dark-input {
@@ -406,11 +409,33 @@
       color: #ffffff;
     }
 
+    .settings-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #9ca3af;
+      text-transform: uppercase;
+    }
+
+    .settings-select {
+      background: #1f222d;
+      color: #fff;
+      border: 1px solid #373b47;
+      border-radius: 5px;
+      padding: 0.2rem 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      outline: none;
+    }
+
     .bans-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 5px;
-      margin-top: 0.45rem;
+      margin-top: 0.35rem;
     }
 
     .ban-chip {
@@ -487,20 +512,30 @@
 </head>
 <body>
 
-  <!-- Floating 1-Button Ban System Tab -->
-  <div class="floating-ban-tab" id="floating-ban-tab">
-    <button type="button" class="floating-toggle-btn" onclick="toggleFloatingBanTab()">⚙️ Ban System</button>
-    <div class="floating-content-box">
+  <!-- Movable Floating Settings Tab -->
+  <div class="movable-settings-tab" id="movable-settings-tab">
+    <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
+    <div class="movable-content-box">
       <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-        <span>Remote & Bans</span>
-        <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleFloatingBanTab()">✕</span>
+        <span>Stream Settings</span>
+        <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
       </div>
+
       <div class="sync-row">
         <input type="text" id="room-input" class="dark-input" placeholder="Room code">
         <button type="button" id="connect-btn" class="connect-btn" onclick="toggleRoomConnection()">Connect</button>
       </div>
+
+      <div class="settings-sub-row">
+        <span>Ban System</span>
+        <select id="ban-mode-select" class="settings-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
+          <option value="on" selected>ON</option>
+          <option value="off">OFF</option>
+        </select>
+      </div>
+
       <div style="font-size:0.65rem; font-weight:900; color:#9ca3af; text-transform:uppercase; margin-top:6px;">
-        Ban Colors (Synced)
+        Pick Colors to Ban
       </div>
       <div class="bans-grid" id="manual-bans-grid">
         <label class="ban-chip"><input type="checkbox" value="red" onchange="handleBanChange()"> <span style="color:#f87171;">Red</span></label>
@@ -534,9 +569,8 @@
 
         <div class="static-pill">COLOR DIE</div>
 
-        <select id="ban-mode-select" class="white-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
-          <option value="on" selected>BANS ON</option>
-          <option value="off">BANS OFF</option>
+        <select id="dice-theme-select" class="white-select">
+          <option value="classic">CLASSIC</option>
         </select>
       </div>
 
@@ -558,7 +592,7 @@
         <button type="button" id="roll-btn" class="go-btn" onclick="rollColorDice()">GO AGAIN!</button>
       </div>
 
-      <!-- History Drawer -->
+      <!-- History Drawer (Past Rolls Shown Here) -->
       <div class="drawer-box" id="history-drawer">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.68rem; font-weight:900; color:#9ca3af;">
           <span>RECENT ROLLS</span>
@@ -640,8 +674,49 @@
       connectToRoom(connectedRoom);
     }
 
-    function toggleFloatingBanTab() {
-      document.getElementById('floating-ban-tab').classList.toggle('open');
+    // Movable Tab Logic (Drag and Touch Support)
+    const tabContainer = document.getElementById('movable-settings-tab');
+    const handle = document.getElementById('movable-handle');
+    let isDragging = false, startX, startY, initialX, initialY;
+
+    handle.addEventListener('pointerdown', dragStart);
+    document.addEventListener('pointermove', drag);
+    document.addEventListener('pointerup', dragEnd);
+
+    function dragStart(e) {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = tabContainer.getBoundingClientRect();
+      initialX = rect.left;
+      initialY = rect.top;
+      tabContainer.style.right = 'auto';
+      tabContainer.style.top = initialY + 'px';
+      tabContainer.style.left = initialX + 'px';
+      handle.setPointerCapture(e.pointerId);
+    }
+
+    function drag(e) {
+      if (!isDragging) return;
+      e.preventDefault();
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      tabContainer.style.left = (initialX + dx) + 'px';
+      tabContainer.style.top = (initialY + dy) + 'px';
+    }
+
+    function dragEnd(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      // If clicked without dragging much, toggle open/close
+      if (Math.abs(e.clientX - startX) < 5 && Math.abs(e.clientY - startY) < 5) {
+        tabContainer.classList.toggle('open');
+      }
+      handle.releasePointerCapture(e.pointerId);
+    }
+
+    function toggleSettingsTab() {
+      tabContainer.classList.toggle('open');
     }
 
     function toggleDrawer(id) {
