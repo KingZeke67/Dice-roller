@@ -171,7 +171,6 @@
       opacity: 0.92;
     }
 
-    /* Clean flip animation matching video style */
     .dice-display.rolling {
       animation: cleanFlip 0.25s infinite linear;
     }
@@ -298,7 +297,7 @@
       justify-content: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0;
     }
 
     .dark-mini-btn {
@@ -329,7 +328,7 @@
 
     .drawer-box.open { display: block; }
 
-    /* Movable Settings Tab */
+    /* Entire Movable Settings Box */
     .movable-settings-tab {
       position: fixed;
       top: 30px;
@@ -339,7 +338,9 @@
       flex-direction: column;
       align-items: flex-end;
       touch-action: none;
+      cursor: grab;
     }
+    .movable-settings-tab:active { cursor: grabbing; }
 
     .movable-toggle-btn {
       background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
@@ -349,11 +350,10 @@
       padding: 0.5rem 1rem;
       font-size: 0.75rem;
       font-weight: 900;
-      cursor: grab;
       box-shadow: 0 4px 14px rgba(0,0,0,0.65);
       text-transform: uppercase;
+      pointer-events: none;
     }
-    .movable-toggle-btn:active { cursor: grabbing; }
 
     .movable-content-box {
       display: none;
@@ -366,6 +366,7 @@
       padding: 0.85rem;
       margin-top: 6px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      cursor: default;
     }
 
     .movable-settings-tab.open .movable-content-box {
@@ -465,19 +466,6 @@
       outline: none;
     }
 
-    .possible-colors-bar {
-      width: 100%;
-      margin-top: 0.65rem;
-      background: rgba(20, 21, 24, 0.9);
-      border: 1px solid #2b2e36;
-      border-radius: 8px;
-      padding: 0.45rem 0.6rem;
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-align: center;
-      color: #9ca3af;
-    }
-
     .recents-list {
       max-height: 120px;
       overflow-y: auto;
@@ -509,10 +497,10 @@
 </head>
 <body>
 
-  <!-- Movable Settings Tab -->
+  <!-- Entirely Movable Settings Tab & Box -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
-    <div class="movable-content-box">
+    <div class="movable-content-box" onclick="event.stopPropagation()">
       <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
         <span>Stream Settings</span>
         <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
@@ -525,7 +513,7 @@
 
       <div class="settings-sub-row">
         <span>Ban System</span>
-        <select id="ban-mode-select" class="settings-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
+        <select id="ban-mode-select" class="settings-select" onchange="pushStateToCloud();">
           <option value="on" selected>ON</option>
           <option value="off">OFF</option>
         </select>
@@ -621,10 +609,6 @@
         <textarea id="stream-notes" class="notes-area" placeholder="Private notes..." oninput="localStorage.setItem('streamNotes', this.value)"></textarea>
       </div>
     </div>
-
-    <div class="possible-colors-bar" id="possible-colors-bar">
-      Possible colors are: <span style="color:#f87171">Red</span>, <span style="color:#60a5fa">Blue</span>, <span style="color:#4ade80">Green</span>, <span style="color:#fde047">Yellow</span>, <span style="color:#fb923c">Orange</span>, <span style="color:#c084fc">Purple</span>
-    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -645,12 +629,12 @@
     let selectedCount = 4;
 
     const faces = [
-      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff', hexText: '#f87171' },
-      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff', hexText: '#60a5fa' },
-      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff', hexText: '#4ade80' },
-      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827', hexText: '#fde047' },
-      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff', hexText: '#fb923c' },
-      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff', hexText: '#c084fc' }
+      { name: 'Red',    bg: '#dc2626', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Blue',   bg: '#2563eb', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Green',  bg: '#16a34a', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Yellow', bg: '#eab308', pip: '#ffffff', text: '#111827' },
+      { name: 'Orange', bg: '#ea580c', pip: '#ffffff', text: '#ffffff' },
+      { name: 'Purple', bg: '#7e22ce', pip: '#ffffff', text: '#ffffff' }
     ];
 
     try {
@@ -663,7 +647,6 @@
 
     renderScore();
     selectDiceCount(4, true);
-    updatePossibleColorsFooter();
     document.getElementById('stream-notes').value = localStorage.getItem('streamNotes') || '';
 
     if (connectedRoom) {
@@ -671,12 +654,11 @@
       connectToRoom(connectedRoom);
     }
 
-    // Movable Tab Logic for Mobile & Desktop
+    // Entire Movable Settings Box Logic
     const tabContainer = document.getElementById('movable-settings-tab');
-    const handle = document.getElementById('movable-handle');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
-    handle.addEventListener('pointerdown', dragStart);
+    tabContainer.addEventListener('pointerdown', dragStart);
     document.addEventListener('pointermove', drag);
     document.addEventListener('pointerup', dragEnd);
 
@@ -691,7 +673,7 @@
       tabContainer.style.right = 'auto';
       tabContainer.style.top = initialY + 'px';
       tabContainer.style.left = initialX + 'px';
-      handle.setPointerCapture(e.pointerId);
+      tabContainer.setPointerCapture(e.pointerId);
     }
 
     function drag(e) {
@@ -711,7 +693,7 @@
       if (!hasMoved) {
         tabContainer.classList.toggle('open');
       }
-      handle.releasePointerCapture(e.pointerId);
+      tabContainer.releasePointerCapture(e.pointerId);
     }
 
     function toggleSettingsTab() {
@@ -727,7 +709,6 @@
     }
 
     function handleBanChange() {
-      updatePossibleColorsFooter();
       pushStateToCloud();
     }
 
@@ -736,14 +717,6 @@
       if (!bansEnabled) return [];
       const manual = Array.from(document.querySelectorAll('#manual-bans-grid input:checked')).map(cb => cb.value);
       return [...new Set([...manual, ...chatBans])];
-    }
-
-    function updatePossibleColorsFooter() {
-      const blocked = getBlockedColors();
-      const allowed = faces.filter(f => !blocked.includes(f.name.toLowerCase()));
-      const list = allowed.length ? allowed : faces;
-      const html = list.map(f => `<span style="color:${f.hexText}">${f.name}</span>`).join(', ');
-      document.getElementById('possible-colors-bar').innerHTML = `Possible colors are: ${html}`;
     }
 
     function toggleRoomConnection() {
@@ -799,8 +772,6 @@
         if (Array.isArray(d.chatBans)) {
           chatBans = d.chatBans;
         }
-
-        updatePossibleColorsFooter();
 
         if (Array.isArray(d.history)) {
           rollHistory = d.history;
