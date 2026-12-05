@@ -17,25 +17,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background-color: #16181d;
-      background-image:
-        radial-gradient(circle at 20% 18%, rgba(255,255,255,0.06) 0 40px, transparent 41px),
-        radial-gradient(circle at 82% 24%, rgba(255,255,255,0.05) 0 55px, transparent 56px),
-        linear-gradient(180deg, #17191f 0%, #1d2027 68%, #2c221e 68%, #211916 100%);
+      background-color: #000000;
+      /* Built directly from your exact Lego background screenshot */
+      background-image: 
+        /* Golden dragon top right */
+        radial-gradient(circle at 71% 10%, #fbbf24 0 5px, transparent 6px),
+        /* White LEGO Clouds */
+        radial-gradient(ellipse 45px 18px at 10% 8%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 65px 22px at 36% 16%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 55px 20px at 58% 12%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 75px 25px at 85% 12%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 35px 15px at 94% 20%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 50px 18px at 22% 31%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 50px 18px at 55% 32%, #ffffff 0 100%, transparent 101px),
+        radial-gradient(ellipse 40px 16px at 80% 32%, #ffffff 0 100%, transparent 101px),
+        /* Mid ground terrain & tree trunks */
+        linear-gradient(180deg, transparent 48%, #4a382c 48% 54%, #2b211a 54% 56%, #333333 56% 57%, #1a1a1a 57% 100%);
+      background-size: 100% 100vh;
+      background-repeat: no-repeat;
       overflow-x: hidden;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 14px;
-      background: repeating-linear-gradient(90deg, #3b2d26 0 24px, #291f1a 24px 48px);
-      border-top: 3px solid #111;
-      z-index: 0;
-      pointer-events: none;
     }
 
     .app-wrapper {
@@ -81,11 +81,12 @@
 
     .main-card {
       width: 100%;
-      background: #141518;
+      background: rgba(20, 21, 24, 0.92);
+      backdrop-filter: blur(8px);
       border: 2px solid #2b2e36;
       border-radius: 14px;
       padding: 1rem;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
     }
 
     .card-heading {
@@ -333,7 +334,7 @@
 
     .drawer-box.open { display: block; }
 
-    /* Touch & Mouse Movable Floating Settings Tab */
+    /* Movable Floating Settings Tab */
     .movable-settings-tab {
       position: fixed;
       top: 20px;
@@ -472,7 +473,7 @@
     .possible-colors-bar {
       width: 100%;
       margin-top: 0.65rem;
-      background: #141518;
+      background: rgba(20, 21, 24, 0.9);
       border: 1px solid #2b2e36;
       border-radius: 8px;
       padding: 0.45rem 0.6rem;
@@ -513,7 +514,7 @@
 </head>
 <body>
 
-  <!-- Fully Movable Floating Settings Tab for Mobile & PC -->
+  <!-- Movable Floating Settings Tab -->
   <div class="movable-settings-tab" id="movable-settings-tab">
     <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
     <div class="movable-content-box">
