@@ -21,7 +21,6 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      /* Bright blue arcade background matching video reference */
       background-color: #2563eb;
       background-image: 
         radial-gradient(circle, rgba(255,255,255,0.12) 1.5px, transparent 1.5px);
@@ -129,7 +128,6 @@
       margin-bottom: 0.9rem;
       padding: 0.35rem;
       position: relative;
-      overflow: hidden;
     }
 
     .dice-container {
@@ -152,7 +150,7 @@
       align-items: center;
       position: relative;
       box-shadow: 0 5px 0 #090a0c, 0 8px 16px rgba(0,0,0,0.6);
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s ease;
     }
 
     .dice-pip {
@@ -173,35 +171,17 @@
       opacity: 0.92;
     }
 
-    .dice-display.pop { transform: scale(1.08); }
-    
-    /* Suspense rolling & glowing shake effect */
-    .rolling { 
-      animation: suspenseShake 0.15s infinite ease-in-out; 
-      box-shadow: 0 0 15px #fde047, 0 5px 0 #090a0c;
-      border-color: #fde047;
+    /* Clean flip animation matching video style */
+    .dice-display.rolling {
+      animation: cleanFlip 0.25s infinite linear;
     }
-    @keyframes suspenseShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(-3px, 2px) rotate(-8deg); }
-      50% { transform: translate(3px, -2px) rotate(8deg); }
-      75% { transform: translate(-2px, -2px) rotate(-4deg); }
-      100% { transform: translate(2px, 2px) rotate(4deg); }
+    @keyframes cleanFlip {
+      0% { transform: scale(1) rotateX(0deg); }
+      50% { transform: scale(0.85) rotateX(90deg); opacity: 0.7; }
+      100% { transform: scale(1) rotateX(180deg); }
     }
 
-    /* Spud Effect Pop-up Animation */
-    .spud-effect {
-      position: absolute;
-      font-size: 2.2rem;
-      pointer-events: none;
-      z-index: 10;
-      animation: spudBounce 0.6s ease-in-out forwards;
-    }
-    @keyframes spudBounce {
-      0% { transform: scale(0) translateY(30px) rotate(-20deg); opacity: 0; }
-      50% { transform: scale(1.4) translateY(-15px) rotate(15deg); opacity: 1; }
-      100% { transform: scale(1) translateY(-40px) rotate(0deg); opacity: 0; }
-    }
+    .dice-display.pop { transform: scale(1.12); }
 
     .seed-row {
       text-align: center;
@@ -591,7 +571,7 @@
         </select>
       </div>
 
-      <div class="dice-arena" id="dice-arena">
+      <div class="dice-arena">
         <div id="dice-container" class="dice-container"></div>
       </div>
 
@@ -901,7 +881,7 @@
       die.style.background = bg;
       die.innerHTML = `
         <div class="dice-pip" style="background:${f.pip || '#ffffff'}"></div>
-        <span class="nested-label" style="position:absolute; bottom:3px; font-size:0.55rem; font-weight:900; text-transform:uppercase; letter-spacing:0.3px; color:${text}">${f.name}</span>
+        <span class="dice-label" style="color:${text}">${f.name}</span>
       `;
     }
 
@@ -914,17 +894,6 @@
       currentScore += amt;
       localStorage.setItem('diceScore', currentScore);
       renderScore();
-    }
-
-    function triggerSpudEffect() {
-      const arena = document.getElementById('dice-arena');
-      const spud = document.createElement('div');
-      spud.className = 'spud-effect';
-      spud.textContent = '🥔';
-      spud.style.left = (Math.random() * 60 + 20) + '%';
-      spud.style.top = (Math.random() * 20 + 30) + '%';
-      arena.appendChild(spud);
-      setTimeout(() => spud.remove(), 600);
     }
 
     function rollColorDice() {
@@ -944,14 +913,12 @@
         d.classList.add('rolling');
       });
 
-      triggerSpudEffect();
-
       const timer = setInterval(() => {
         dice.forEach(d => {
           const randomFace = faces[Math.floor(Math.random() * faces.length)];
           applyFace(d, randomFace);
         });
-      }, 50);
+      }, 60);
 
       setTimeout(() => {
         try {
