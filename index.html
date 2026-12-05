@@ -18,7 +18,6 @@
       flex-direction: column;
       align-items: center;
       background-color: #16181d;
-      /* Retro pixel-inspired dark night sky + brick floor pattern */
       background-image:
         radial-gradient(circle at 20% 18%, rgba(255,255,255,0.06) 0 40px, transparent 41px),
         radial-gradient(circle at 82% 24%, rgba(255,255,255,0.05) 0 55px, transparent 56px),
@@ -26,7 +25,6 @@
       overflow-x: hidden;
     }
 
-    /* Decorative subtle pixel-style bottom ground border */
     body::after {
       content: "";
       position: fixed;
@@ -51,7 +49,6 @@
       padding-bottom: 1.5rem;
     }
 
-    /* Arcade Title Header */
     .title-area {
       text-align: center;
       margin-bottom: 0.9rem;
@@ -82,7 +79,6 @@
       text-shadow: 0 2px 0 #000;
     }
 
-    /* Main Dark Card matching the center column in screenshot */
     .main-card {
       width: 100%;
       background: #141518;
@@ -102,7 +98,6 @@
       color: #ffffff;
     }
 
-    /* Top 3 Dropdown / Selector Bar */
     .top-controls-row {
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.9fr;
@@ -132,7 +127,6 @@
       cursor: default;
     }
 
-    /* Dice Arena */
     .dice-arena {
       min-height: 92px;
       display: flex;
@@ -166,7 +160,6 @@
       user-select: none;
     }
 
-    /* Center Pip Dot like the screenshot dice */
     .dice-pip {
       width: 11px;
       height: 11px;
@@ -193,7 +186,6 @@
       75% { transform: translate3d(-2px,-4px,0) rotate(-9deg) scale(0.98); }
     }
 
-    /* Seed / Room Code Display */
     .seed-row {
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -218,7 +210,6 @@
       box-shadow: 0 0 8px #22c55e;
     }
 
-    /* White History Bar + Bright Yellow GO AGAIN! Button */
     .action-stack {
       display: flex;
       flex-direction: column;
@@ -273,7 +264,6 @@
       cursor: not-allowed;
     }
 
-    /* Scoreboard Counter Row (- / +0 / +) */
     .score-bar {
       display: flex;
       align-items: center;
@@ -307,7 +297,6 @@
       user-select: none;
     }
 
-    /* Collapsible Panels & Sub-controls */
     .sub-pill-row {
       display: flex;
       justify-content: center;
@@ -344,6 +333,45 @@
 
     .drawer-box.open { display: block; }
 
+    /* Floating Movable Ban System Drawer */
+    .floating-ban-tab {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .floating-toggle-btn {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #111827;
+      border: 2px solid #000;
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      text-transform: uppercase;
+    }
+
+    .floating-content-box {
+      display: none;
+      width: 260px;
+      background: #141518;
+      border: 2px solid #373b47;
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-top: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+    }
+
+    .floating-ban-tab.open .floating-content-box {
+      display: block;
+    }
+
     .sync-row {
       display: flex;
       gap: 6px;
@@ -378,10 +406,9 @@
       color: #ffffff;
     }
 
-    /* Banned Colors Grid & Footer Pill */
     .bans-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 5px;
       margin-top: 0.45rem;
     }
@@ -416,7 +443,6 @@
       outline: none;
     }
 
-    /* Bottom "Possible colors are: ..." bar like the screenshot */
     .possible-colors-bar {
       width: 100%;
       margin-top: 0.65rem;
@@ -461,6 +487,32 @@
 </head>
 <body>
 
+  <!-- Floating 1-Button Ban System Tab -->
+  <div class="floating-ban-tab" id="floating-ban-tab">
+    <button type="button" class="floating-toggle-btn" onclick="toggleFloatingBanTab()">⚙️ Ban System</button>
+    <div class="floating-content-box">
+      <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+        <span>Remote & Bans</span>
+        <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleFloatingBanTab()">✕</span>
+      </div>
+      <div class="sync-row">
+        <input type="text" id="room-input" class="dark-input" placeholder="Room code">
+        <button type="button" id="connect-btn" class="connect-btn" onclick="toggleRoomConnection()">Connect</button>
+      </div>
+      <div style="font-size:0.65rem; font-weight:900; color:#9ca3af; text-transform:uppercase; margin-top:6px;">
+        Ban Colors (Synced)
+      </div>
+      <div class="bans-grid" id="manual-bans-grid">
+        <label class="ban-chip"><input type="checkbox" value="red" onchange="handleBanChange()"> <span style="color:#f87171;">Red</span></label>
+        <label class="ban-chip"><input type="checkbox" value="blue" onchange="handleBanChange()"> <span style="color:#60a5fa;">Blue</span></label>
+        <label class="ban-chip"><input type="checkbox" value="green" onchange="handleBanChange()"> <span style="color:#4ade80;">Green</span></label>
+        <label class="ban-chip"><input type="checkbox" value="yellow" onchange="handleBanChange()"> <span style="color:#fde047;">Yellow</span></label>
+        <label class="ban-chip"><input type="checkbox" value="orange" onchange="handleBanChange()"> <span style="color:#fb923c;">Orange</span></label>
+        <label class="ban-chip"><input type="checkbox" value="purple" onchange="handleBanChange()"> <span style="color:#c084fc;">Purple</span></label>
+      </div>
+    </div>
+  </div>
+
   <div class="app-wrapper">
     <div class="title-area">
       <h1 class="main-logo">ONLINE DICE</h1>
@@ -482,7 +534,7 @@
 
         <div class="static-pill">COLOR DIE</div>
 
-        <select id="ban-mode-select" class="white-select" onchange="toggleBanSystemFromSelect(this.value)">
+        <select id="ban-mode-select" class="white-select" onchange="updatePossibleColorsFooter(); pushStateToCloud();">
           <option value="on" selected>BANS ON</option>
           <option value="off">BANS OFF</option>
         </select>
@@ -524,39 +576,18 @@
         <button type="button" class="score-step-btn" onclick="updateScore(1)">+</button>
       </div>
 
-      <!-- Remote Sync, Color Bans & Private Notes Toggles -->
+      <!-- Private Notes Tab Toggle -->
       <div class="sub-pill-row">
-        <button type="button" class="dark-mini-btn active" id="btn-sync-tab" onclick="toggleDrawer('sync-drawer')">Remote Sync & Bans</button>
-        <button type="button" class="dark-mini-btn" id="btn-notes-tab" onclick="toggleDrawer('notes-drawer')">Private Notes</button>
+        <button type="button" class="dark-mini-btn" id="btn-notes-tab" onclick="toggleDrawer('notes-drawer')">Private Device Notes</button>
       </div>
 
-      <!-- Sync & Color Bans Drawer (Synced across Phone & PC) -->
-      <div class="drawer-box open" id="sync-drawer">
-        <div class="sync-row">
-          <input type="text" id="room-input" class="dark-input" placeholder="Room code (e.g. stream1)">
-          <button type="button" id="connect-btn" class="connect-btn" onclick="toggleRoomConnection()">Connect</button>
-        </div>
-
-        <div style="font-size:0.65rem; font-weight:900; color:#9ca3af; text-transform:uppercase; margin-top:6px;">
-          Ban Colors (Synced to Stream)
-        </div>
-        <div class="bans-grid" id="manual-bans-grid">
-          <label class="ban-chip"><input type="checkbox" value="red" onchange="handleBanChange()"> <span style="color:#f87171;">Red</span></label>
-          <label class="ban-chip"><input type="checkbox" value="blue" onchange="handleBanChange()"> <span style="color:#60a5fa;">Blue</span></label>
-          <label class="ban-chip"><input type="checkbox" value="green" onchange="handleBanChange()"> <span style="color:#4ade80;">Green</span></label>
-          <label class="ban-chip"><input type="checkbox" value="yellow" onchange="handleBanChange()"> <span style="color:#fde047;">Yellow</span></label>
-          <label class="ban-chip"><input type="checkbox" value="orange" onchange="handleBanChange()"> <span style="color:#fb923c;">Orange</span></label>
-          <label class="ban-chip"><input type="checkbox" value="purple" onchange="handleBanChange()"> <span style="color:#c084fc;">Purple</span></label>
-        </div>
-      </div>
-
-      <!-- Private Notes Drawer (Never syncs to PC) -->
+      <!-- Private Notes Drawer -->
       <div class="drawer-box" id="notes-drawer">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.65rem; font-weight:900; color:#9ca3af;">
-          <span>PRIVATE DEVICE NOTES (NOT SYNCED)</span>
+          <span>PRIVATE NOTES (NOT SYNCED)</span>
           <button type="button" class="dark-mini-btn" onclick="document.getElementById('stream-notes').value=''; localStorage.removeItem('streamNotes');">Clear</button>
         </div>
-        <textarea id="stream-notes" class="notes-area" placeholder="Private notes (only visible on this device)..." oninput="localStorage.setItem('streamNotes', this.value)"></textarea>
+        <textarea id="stream-notes" class="notes-area" placeholder="Private notes..." oninput="localStorage.setItem('streamNotes', this.value)"></textarea>
       </div>
     </div>
 
@@ -599,7 +630,6 @@
       console.warn('Firebase init failed:', e);
     }
 
-    // Initialize UI
     renderScore();
     selectDiceCount(4, true);
     updatePossibleColorsFooter();
@@ -610,20 +640,16 @@
       connectToRoom(connectedRoom);
     }
 
+    function toggleFloatingBanTab() {
+      document.getElementById('floating-ban-tab').classList.toggle('open');
+    }
+
     function toggleDrawer(id) {
       const el = document.getElementById(id);
       el.classList.toggle('open');
-      if (id === 'sync-drawer') {
-        document.getElementById('btn-sync-tab').classList.toggle('active', el.classList.contains('open'));
-      }
       if (id === 'notes-drawer') {
         document.getElementById('btn-notes-tab').classList.toggle('active', el.classList.contains('open'));
       }
-    }
-
-    function toggleBanSystemFromSelect(val) {
-      updatePossibleColorsFooter();
-      pushStateToCloud();
     }
 
     function handleBanChange() {
