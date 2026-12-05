@@ -35,6 +35,7 @@
     /* PC-only exact Lego background override */
     @media (min-width: 769px) {
       body {
+        background-image: url('lego-bg.jpg');
         background-color: #000000;
         background-size: cover;
         background-position: center;
@@ -419,6 +420,7 @@
       border: 1.5px solid #ffffff;
     }
 
+    /* Entire Movable Settings Box */
     .movable-settings-tab {
       position: fixed;
       top: 30px;
@@ -490,8 +492,8 @@
 
   <!-- Movable Settings Box -->
   <div class="movable-settings-tab" id="movable-settings-tab">
-    <button type="button" class="movable-toggle-btn" id="movable-handle" onclick="toggleSettingsTab()">⚙️ Settings</button>
-    <div class="movable-content-box" onclick="event.stopPropagation()">
+    <button type="button" class="movable-toggle-btn" id="movable-handle">⚙️ Settings</button>
+    <div class="movable-content-box" id="movable-content-box">
       <div style="font-size:0.7rem; font-weight:900; color:#fde047; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
         <span>Stream Settings</span>
         <span style="cursor:pointer; font-size:0.85rem;" onclick="toggleSettingsTab()">✕</span>
@@ -564,17 +566,17 @@
       </div>
     </div>
 
-    <div class="streak-row" id="streak-display">Roll Streak: 0 🔥 🎲 (Fire dice)[span_0](start_span)[span_0](end_span)</div>
+    <div class="streak-row" id="streak-display">Roll Streak: 0 🔥 🎲 (Fire dice)</div>
 
     <div class="online-status-row">
       <span class="live-dot" id="sync-dot"></span>
-      <span id="seed-display">Users online: 522[span_1](start_span)[span_1](end_span)</span>
+      <span id="seed-display">Users online: 522</span>
     </div>
 
     <!-- Install App Banner -->
     <div class="install-app-card">
       <div class="install-title">INSTALL APP</div>
-      <div class="install-sub">Fewer ads, instant access.[span_2](start_span)[span_2](end_span)</div>
+      <div class="install-sub">Fewer ads, instant access.</div>
     </div>
 
     <!-- Anti-Ban Mode Toggle Bar -->
@@ -666,6 +668,7 @@
       connectToRoom(connectedRoom);
     }
 
+    // Entire Movable Settings Box & Drag Logic
     const tabContainer = document.getElementById('movable-settings-tab');
     let isDragging = false, startX, startY, initialX, initialY, hasMoved = false;
 
@@ -737,7 +740,7 @@
         document.getElementById('connect-btn').textContent = 'Connect';
         document.getElementById('connect-btn').classList.remove('connected');
         document.getElementById('sync-dot').classList.remove('connected');
-        document.getElementById('seed-display').textContent = 'Users online: 522';[span_3](start_span)[span_3](end_span)
+        document.getElementById('seed-display').textContent = 'Users online: 522';
         return;
       }
       const code = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -850,7 +853,7 @@
     }
 
     function renderStreak() {
-      document.getElementById('streak-display').textContent = `Roll Streak: ${rollStreak} 🔥 🎲 (Fire dice)`;[span_4](start_span)[span_4](end_span)
+      document.getElementById('streak-display').textContent = `Roll Streak: ${rollStreak} 🔥 🎲 (Fire dice)`;
     }
 
     function rollColorDice() {
